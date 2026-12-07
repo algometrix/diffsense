@@ -28,7 +28,7 @@ exports.run = async () => {
   const folder = vscode.workspace.workspaceFolders[0].uri.fsPath;
   const result = { folder, ok: false };
   try {
-    const extension = vscode.extensions.getExtension("AshishNagar.diffsense");
+    const extension = vscode.extensions.getExtension("AshishNagar.diffsense-review");
     await extension.activate();
     // The longest time this thread could not run anything else while the engine worked.
     let last = Date.now();
