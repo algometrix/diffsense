@@ -67,7 +67,7 @@ describe("buildTree", () => {
   });
 
   test("a unit shows its change kinds as the description and opens at its head line", () => {
-    const unit = find(roots, "unit/routes.py::start_checkout");
+    const unit = find(roots, "unit/routes.py::start_booking");
     expect(unit.description).toBe("changed, error-handling, call-added, decorator");
     expect(unit.location).toEqual({ file: "routes.py", line: 9 });
   });
@@ -77,13 +77,13 @@ describe("buildTree", () => {
       ...sample,
       units: [{ ...sample.units[0]!, status: "removed", lines: { base: { start: 4, end: 6 }, head: null } }],
     };
-    expect(find(buildTree(report), "unit/routes.py::start_checkout").location?.line).toBe(4);
+    expect(find(buildTree(report), "unit/routes.py::start_booking").location?.line).toBe(4);
   });
 
   test("certainty is text in the description for edges and callers", () => {
     expect(find(roots, "edge/0").description).toBe("new, confirmed (engine)");
     expect(find(roots, "edge/2").description).toContain("unresolved");
-    expect(find(roots, "unit/routes.py::start_checkout/caller/app.py::register").description).toBe("possible");
+    expect(find(roots, "unit/routes.py::start_booking/caller/app.py::register").description).toBe("possible");
   });
 
   test("contract, service, data and unrecognised leaves open file:line", () => {
@@ -91,7 +91,7 @@ describe("buildTree", () => {
     expect(find(roots, "contract/0").description).toBe("(none) -> PaymentDeclined");
     expect(find(roots, "service/0/a1").location).toEqual({ file: "client.py", line: 52 });
     expect(find(roots, "service/0/a1").description).toContain("except PaymentDeclined");
-    expect(find(roots, "data/0/s0").location).toEqual({ file: "migrations/0002_shipped_at.py", line: 6 });
+    expect(find(roots, "data/0/s0").location).toEqual({ file: "migrations/0002_issued_at.py", line: 6 });
     expect(find(roots, "unrecognised/0").description).toBe("not understood: parse-error, head side, broken.py");
   });
 
@@ -104,7 +104,7 @@ describe("buildTree", () => {
     expect(first.description).toBe("new, possible");
     expect(first.location).toEqual({ file: "routes.py", line: 14 });
     expect(first.children.map((c) => c.label)).toEqual([
-      "entry point: POST /orders",
+      "entry point: POST /tickets",
       "reaches PaymentsGateway: POST /charges/void",
       "reaches PaymentsGateway: ? /charges/void",
       "search stopped at the hop limit",
@@ -128,7 +128,7 @@ describe("buildTree", () => {
 
   test("a changed data use has before and after children", () => {
     const use = find(roots, "data/0/u2");
-    expect(use.children.map((c) => c.label)).toEqual(["before: select id", "after: select id, shipped_at"]);
+    expect(use.children.map((c) => c.label)).toEqual(["before: select id", "after: select id, issued_at"]);
     expect(use.children[0]?.description).toBe("where paid");
     expect(find(roots, "data/0/u0").children).toEqual([]);
   });
@@ -156,7 +156,7 @@ describe("buildTree", () => {
     const [source, tests] = find(roots, "kinds").children;
     expect([source?.label, source?.description, source?.expanded]).toEqual(["Source", "5", true]);
     expect([tests?.label, tests?.description, tests?.expanded]).toEqual(["Tests", "1", undefined]);
-    expect(tests?.children[0]?.label).toBe("tests/test_checkout.py::test_declined_charge_cancels_order");
+    expect(tests?.children[0]?.label).toBe("tests/test_booking.py::test_declined_charge_cancels_ticket");
   });
 
   test("module-level units are labelled by file, and new kinds render from the data", () => {
@@ -170,14 +170,14 @@ describe("buildTree", () => {
     const graph = find(roots, "graph");
     expect(graph.description).toBe("5");
     expect(graph.children.map((c) => c.label)).toEqual([
-      "routes.py::start_checkout", "client.py::PaymentsGateway.charge", "Tests",
+      "routes.py::start_booking", "client.py::PaymentsGateway.charge", "Tests",
     ]);
-    const caller = find(roots, "graph/routes.py::start_checkout");
+    const caller = find(roots, "graph/routes.py::start_booking");
     expect(caller.description).toBe("1 new, 1 removed, 1 unchanged");
     expect(caller.children.map((c) => c.label)).toEqual([
-      "-> repo.py::OrdersRepo.save", "-> repo.py::OrdersRepo.cancel_old", "unchanged (1)",
+      "-> repo.py::TicketsRepo.save", "-> repo.py::TicketsRepo.cancel_old", "unchanged (1)",
     ]);
-    expect(find(roots, "graph/routes.py::start_checkout/unchanged").expanded).toBeUndefined();
+    expect(find(roots, "graph/routes.py::start_booking/unchanged").expanded).toBeUndefined();
     expect(find(roots, "graph/tests").children).toHaveLength(1);
   });
 
@@ -193,8 +193,8 @@ describe("buildTree", () => {
   });
 
   test("a removed edge whose target is a base-side id opens the caller", () => {
-    const edge = find(roots, "graph/routes.py::start_checkout").children.find((c) => c.description?.startsWith("removed"));
-    expect(edge?.label).toBe("-> repo.py::OrdersRepo.cancel_old");
+    const edge = find(roots, "graph/routes.py::start_booking").children.find((c) => c.description?.startsWith("removed"));
+    expect(edge?.label).toBe("-> repo.py::TicketsRepo.cancel_old");
     expect(edge?.location).toEqual({ file: "routes.py", line: 9 });
   });
 
@@ -239,7 +239,7 @@ describe("buildTree", () => {
       for (const d of unit.details) expect(kids, unit.id).toContain(d);
     }
     expect(find(roots, "unit/routes.py::<module>").description).toBe("changed, import");
-    expect(find(roots, "unit/routes.py::<module>").children[0]?.label).toBe("import added: from repo import OrdersRepo");
+    expect(find(roots, "unit/routes.py::<module>").children[0]?.label).toBe("import added: from repo import TicketsRepo");
   });
 
   test("an empty report still shows every view with a zero count", () => {

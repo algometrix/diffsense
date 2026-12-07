@@ -26,7 +26,7 @@ Unknown keys are an error and name the key. `path_table` is read and checked, bu
 
 ## An example
 
-The setup file of `shop-demo`, the small made-up repository used in the [example run](report-format.md#an-example-run):
+The setup file of `box-office-demo`, the small made-up repository used in the [example run](report-format.md#an-example-run):
 
 ```yaml
 services:
@@ -34,10 +34,10 @@ services:
     # Methods of PaymentsGateway that every payments call goes through.
     wrappers: [http_get, http_post]
 entry_points:
-  # Background jobs are plain functions named run_<job> in shop/jobs.py.
-  - "shop/jobs.py::run_*"
+  # Background jobs are plain functions named run_<job> in box_office/jobs.py.
+  - "box_office/jobs.py::run_*"
 tests:
   roots: [tests]
 ```
 
-Why it matters: `PaymentsGateway.http_post` makes the httpx call with `settings.payments_url + url`, where `url` is a parameter. Without `wrappers`, the services section shows that call, to the service `unknown`, with the path `settings.payments_url + url`. With the file, the call in `charge` shows as `POST "/charges"` to PaymentsGateway, under the entry point `POST /orders`. The [report format](report-format.md#an-example-run) page shows both outputs.
+Why it matters: `PaymentsGateway.http_post` makes the httpx call with `settings.payments_url + url`, where `url` is a parameter. Without `wrappers`, the services section shows that call, to the service `unknown`, with the path `settings.payments_url + url`. With the file, the call in `charge` shows as `POST "/charges"` to PaymentsGateway, under the entry point `POST /tickets`. The [report format](report-format.md#an-example-run) page shows both outputs.

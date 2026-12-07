@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, test } from "vitest";
-import { lines, checkoutRepo } from "./helpers/fixture.js";
+import { lines, bookingRepo } from "./helpers/fixture.js";
 import { writeFileAtomic } from "../src/atomic.js";
 import { makeRepo } from "./helpers/repo.js";
 
@@ -33,7 +33,7 @@ const HEADINGS = ["Changed units", "Changed calls", "Outside services", "Data", 
 
 describe("diffsense", () => {
   test("report --format json prints a Report with schema 1 and returns 0", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const result = await cli(["report", "--format", "json"], dir);
     expect(result.code).toBe(0);
     expect(result.stderr).toBe("");
@@ -44,7 +44,7 @@ describe("diffsense", () => {
   });
 
   test("report text has the six section headings in order", async () => {
-    const { dir, shas } = await checkoutRepo();
+    const { dir, shas } = await bookingRepo();
     const result = await cli([], dir);
     expect(result.code).toBe(0);
     expect(result.stdout).toContain(`DIFFSENSE  ${dir.split("/").pop()}  ${shas[0]!.slice(0, 7)}..${shas[1]!.slice(0, 7)}`);
@@ -54,14 +54,14 @@ describe("diffsense", () => {
   });
 
   test("text shows certainty as words and uses no colour codes when piped", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const result = await cli(["calls"], dir);
-    expect(result.stdout).toMatch(/\+ routes\.py::start_checkout -> repo\.py::OrdersRepo\.save\s+\(confirmed\)/);
+    expect(result.stdout).toMatch(/\+ routes\.py::start_booking -> repo\.py::TicketsRepo\.save\s+\(confirmed\)/);
     expect(result.stdout).not.toContain("\u001b[");
   });
 
   test("services prints only the Outside services section", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const result = await cli(["services"], dir);
     expect(result.code).toBe(0);
     expect(result.stdout).toMatch(/^Outside services \(\d+/m);
@@ -72,13 +72,13 @@ describe("diffsense", () => {
   });
 
   test("a guard chain is printed after 'when:'", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const result = await cli(["services"], dir);
     expect(result.stdout).toContain('POST "/charges/void"  when: if r.status_code != 200');
   });
 
   test("--out writes the file and prints nothing on stdout", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const out = join(tmpdir(), `diffsense-out-${process.pid}.json`);
     const result = await cli(["--format", "json", "--out", out], dir);
     expect(result.code).toBe(0);
@@ -87,7 +87,7 @@ describe("diffsense", () => {
   });
 
   test("an unknown base ref returns 2 and names the ref on stderr", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const result = await cli(["--base", "nope"], dir);
     expect(result.code).toBe(2);
     expect(result.stderr).toContain("nope");
@@ -101,7 +101,7 @@ describe("diffsense", () => {
   });
 
   test("--fail-on unrecognised returns 1 for a parse error, 0 for none, and ignores unsupported languages", async () => {
-    const clean = await checkoutRepo();
+    const clean = await bookingRepo();
     expect((await cli(["--fail-on", "unrecognised"], clean.dir)).code).toBe(0);
 
     const broken = await makeRepo([{ "a.py": lines("def f():", "    return 1") }, { "a.py": lines("def f(:", "    return 1") }]);
@@ -155,7 +155,7 @@ describe("diffsense", () => {
   });
 
   test("explain returns 2 with the not-yet notice", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     for (const command of ["explain", "tests", "trace"]) {
       const result = await cli([command], dir);
       expect(result.code).toBe(2);
@@ -167,15 +167,15 @@ describe("diffsense", () => {
   });
 
   test("markdown output has a table under '## Data'", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const result = await cli(["--format", "md"], dir);
     expect(result.code).toBe(0);
     expect(result.stdout).toMatch(/^## Data\n\n\| .* \|\n\| ?-+/m);
-    expect(result.stdout).toContain("shipped_at");
+    expect(result.stdout).toContain("issued_at");
   });
 
   test("--config reads the setup file from disk, and a missing file is an input error", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const config = join(tmpdir(), `diffsense-config-${process.pid}.yml`);
     await writeFile(config, lines("services:", "  - name: PaymentsGateway", "    wrappers: [http_post]"));
     expect((await cli(["--config", config], dir)).code).toBe(0);
@@ -185,7 +185,7 @@ describe("diffsense", () => {
   });
 
   test("usage errors return 2; --help and --version return 0", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     expect((await cli(["--format", "xml"], dir)).code).toBe(2);
     expect((await cli(["--bogus"], dir)).code).toBe(2);
     expect((await cli(["frobnicate"], dir)).code).toBe(2);
@@ -250,7 +250,7 @@ describe("diffsense", () => {
   });
 
   test("an error shows a stack trace only with --verbose", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const quiet = await cli(["--base", "nope"], dir);
     expect(quiet.stderr).not.toContain("    at ");
     const verbose = await cli(["--base", "nope", "--verbose"], dir);
@@ -269,7 +269,7 @@ describe("diffsense", () => {
   });
 
   test("escape bytes from command line values never reach stderr", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const esc = String.fromCharCode(0x1b);
     for (const args of [["--base", `zz${esc}[31m`], ["--base", `zz${esc}[31m`, "--verbose"], [`bad${esc}cmd`], ["--format", `x${esc}y`], ["a", `b${esc}`], ["--fail-on", `x${esc}`]]) {
       const result = await cli(args, dir);
@@ -279,7 +279,7 @@ describe("diffsense", () => {
   });
 
   test("a repeated scalar flag is a usage error", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     for (const flag of ["--base", "--head", "--format", "--out", "--config", "--fail-on"]) {
       const result = await cli([flag, "x", flag, "y"], dir);
       expect(result.code, flag).toBe(2);
@@ -288,14 +288,14 @@ describe("diffsense", () => {
   });
 
   test("--config pointing at a folder is a usage error", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const result = await cli(["--config", tmpdir()], dir);
     expect(result.code).toBe(2);
     expect(result.stderr).toContain("Cannot read config file");
   });
 
   test("two histories with nothing in common give a clear message and exit 2", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     await execFileAsync("git", ["checkout", "--orphan", "other"], { cwd: dir });
     await execFileAsync("git", ["-c", "user.name=T", "-c", "user.email=t@e.x", "commit", "--allow-empty", "-m", "x"], { cwd: dir });
     const result = await cli(["--base", "main", "--head", "other"], dir);
@@ -305,7 +305,7 @@ describe("diffsense", () => {
   });
 
   test("a setup file whose base shares no history with head is named in the message", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     await execFileAsync("git", ["checkout", "--orphan", "other"], { cwd: dir });
     await writeFile(join(dir, ".diffsense.yml"), "base: main\n");
     await execFileAsync("git", ["add", ".diffsense.yml"], { cwd: dir });

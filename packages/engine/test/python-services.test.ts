@@ -55,10 +55,10 @@ describe("extractServices", () => {
 
   test("requests.post with a literal URL names the host as the service", () => {
     const { services } = servicesOf(
-      ["import requests", "def f(body):", '    requests.post("https://api.example.com/v1/orders", json=body)', ""].join("\n"),
+      ["import requests", "def f(body):", '    requests.post("https://api.example.com/v1/tickets", json=body)', ""].join("\n"),
     );
     expect(services).toMatchObject([
-      { service: "api.example.com", method: "POST", path: '"https://api.example.com/v1/orders"', timeout: null },
+      { service: "api.example.com", method: "POST", path: '"https://api.example.com/v1/tickets"', timeout: null },
     ]);
   });
 
@@ -72,14 +72,14 @@ describe("extractServices", () => {
   test("a grpc stub call is a service call", () => {
     const { services, unrecognised } = servicesOf(
       [
-        "from billing import billing_pb2_grpc",
+        "from ticketing import ticketing_pb2_grpc",
         "def f(channel, req):",
-        "    stub = billing_pb2_grpc.BillingStub(channel)",
+        "    stub = ticketing_pb2_grpc.TicketingStub(channel)",
         "    stub.Charge(req)",
         "",
       ].join("\n"),
     );
-    expect(services).toMatchObject([{ service: "Billing", method: "gRPC", path: "BillingStub/Charge" }]);
+    expect(services).toMatchObject([{ service: "Ticketing", method: "gRPC", path: "TicketingStub/Charge" }]);
     expect(unrecognised).toEqual([]);
   });
 

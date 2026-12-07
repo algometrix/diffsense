@@ -12,20 +12,20 @@ const place = (from: string, to: string, extra: Partial<CallPlace> = {}): CallPl
 });
 
 const bump = (id: string, line: number): ReportUnit => unit(id, { kinds: ["boundary"], details: [`boundary: 1 -> 2 (line ${line})`] });
-const signature: ContractChange = { kind: "signature", unit: "orders.py::create", before: "(a)", after: "(a, b)", file: "orders.py", line: 1 };
-const data: DataChange = { table: "orders", structure: [], use: [{ op: "update", columns: [], condition: [], unit: "orders.py::create", file: "orders.py", line: 2, change: "new" }] };
+const signature: ContractChange = { kind: "signature", unit: "tickets.py::create", before: "(a)", after: "(a, b)", file: "tickets.py", line: 1 };
+const data: DataChange = { table: "tickets", structure: [], use: [{ op: "update", columns: [], condition: [], unit: "tickets.py::create", file: "tickets.py", line: 2, change: "new" }] };
 
 const sample: Report = {
   schema: 1, repo: "r", base: "1234567890".repeat(4), head: "feature", base_source: null, language: ["python"],
   units: [
-    unit("orders.py::create"), bump("users.py::a", 1), bump("users.py::b", 2), bump("users.py::c", 3),
+    unit("tickets.py::create"), bump("users.py::a", 1), bump("users.py::b", 2), bump("users.py::c", 3),
     unit("users.py::moved", { status: "moved", kinds: ["moved"] }),
-    unit("tests/test_orders.py::test_create", { is_test: true }),
+    unit("tests/test_tickets.py::test_create", { is_test: true }),
   ],
   call_edges: [], services: [], service_routes: [], data: [data], contracts: [signature], field_traces: [], tour: [], unrecognised: [],
   callers: [
-    place("api.py::post_orders", "orders.py::create", { entry_points: ["POST /orders"] }),
-    place("tests/test_orders.py::test_create", "orders.py::create", { is_test: true }),
+    place("api.py::post_tickets", "tickets.py::create", { entry_points: ["POST /tickets"] }),
+    place("tests/test_tickets.py::test_create", "tickets.py::create", { is_test: true }),
   ],
 };
 
@@ -46,10 +46,10 @@ describe("branchSummary", () => {
   });
 
   test("tells each story, the functions to read first, and what was set aside", () => {
-    expect(lines).toContain("- **API request: POST /orders**: 1 function, 1 table, 0 outside services. new DB write on table orders; 1 condition changed");
+    expect(lines).toContain("- **API request: POST /tickets**: 1 function, 1 table, 0 outside services. new DB write on table tickets; 1 condition changed");
     expect(lines).toContain("- **Reached by no entry point**: 3 functions, 0 tables, 0 outside services. 3 limit values changed");
     expect(lines).toContain("2. `a`: a limit value changed; no test found that calls it");
-    expect(lines).toContain("- `create`: new DB write on table orders");
+    expect(lines).toContain("- `create`: new DB write on table tickets");
     expect(lines).toContain("- `create`: `(a)` -> `(a, b)`");
     expect(lines).toContain("- Same edit in 3 functions (a limit value changed)");
     expect(lines).toContain("- 1 function with likely no behaviour change (moved, renamed, or only formatting)");

@@ -135,7 +135,7 @@ export function unitIndex(report: Report): UnitIndex {
   };
 }
 
-/** The name the hover answers to: the last part of `Order.save`. Top-level code has none. */
+/** The name the hover answers to: the last part of `Ticket.save`. Top-level code has none. */
 export function hoverName(unit: ReportUnit): string | undefined {
   if (isModuleLevel(unit.id)) return undefined;
   const name = unit.id.slice(unit.id.indexOf("::") + 2);

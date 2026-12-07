@@ -10,7 +10,7 @@ services:
     wrappers: [http_get, http_post]
     path_table: app/payments/client.py:PaymentsGateway.PATHS
 entry_points:
-  - "app/checkout/handlers.py::CheckoutHandler.on_*"
+  - "app/booking/handlers.py::BookingHandler.on_*"
 tests:
   roots: [tests]
 ai:
@@ -40,7 +40,7 @@ describe("loadConfig", () => {
           path_table: "app/payments/client.py:PaymentsGateway.PATHS",
         },
       ],
-      entry_points: ["app/checkout/handlers.py::CheckoutHandler.on_*"],
+      entry_points: ["app/booking/handlers.py::BookingHandler.on_*"],
       source_roots: [],
       tests: { roots: ["tests"] },
       ai: { tools: { claude: "claude -p", codex: "codex exec" } },

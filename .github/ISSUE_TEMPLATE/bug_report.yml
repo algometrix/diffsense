@@ -7,7 +7,7 @@ body:
       value: |
         Thanks for taking the time to report a bug.
         Please do not paste private code, repository names, tokens, or other personal details.
-        Replace them with something made up, like `orders/service.py::OrderService.create`.
+        Replace them with something made up, like `tickets/service.py::TicketService.create`.
   - type: input
     id: version
     attributes:

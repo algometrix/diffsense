@@ -29,9 +29,9 @@ export function decoratorsAbove(lines: string[], defLine: number): string[] {
 const count = (text: string, pattern: RegExp): number => text.match(pattern)?.length ?? 0;
 
 /**
- * The API request a route decorator says starts the function: "POST /orders". The path is the one in the
+ * The API request a route decorator says starts the function: "POST /tickets". The path is the one in the
  * decorator; a prefix the router adds is not known here. A path held in a name is shown as that name:
- * `POST ROUTES["create_invoice"]`.
+ * `POST ROUTES["create_receipt"]`.
  */
 export function routeStarts(lines: string[], defLine: number): Start[] {
   return decoratorsAbove(lines, defLine).flatMap((decorator) => {

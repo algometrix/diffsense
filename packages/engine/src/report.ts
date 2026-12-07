@@ -191,11 +191,11 @@ export interface CallPlace {
   certainty: ReachCertainty;
   /** The calling unit is test code. Callers of tests are not looked for. */
   is_test: boolean;
-  /** What starts the calling unit from outside: "POST /orders", "job refresh". Empty when nothing known does. */
+  /** What starts the calling unit from outside: "POST /tickets", "job refresh". Empty when nothing known does. */
   entry_points: string[];
 }
 export interface Report {
-  /** What starts a unit of `units` from outside ("POST /orders", "job refresh"), by unit id; a removed unit as it was at base. */
+  /** What starts a unit of `units` from outside ("POST /tickets", "job refresh"), by unit id; a removed unit as it was at base. */
   entry_points?: Record<string, string[]>;
   /** The files named in `services`, `service_routes` and `unrecognised` that hold test code. */
   test_files?: string[];

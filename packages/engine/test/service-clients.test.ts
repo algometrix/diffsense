@@ -47,26 +47,26 @@ describe("HTTP clients", () => {
 });
 
 describe("the URL behind a name", () => {
-  const call = (...body: string[]): string => lines("import requests", "BASE = 'http://orders.x'", "def f(n):", ...body.map((line) => `    ${line}`));
+  const call = (...body: string[]): string => lines("import requests", "BASE = 'http://tickets.x'", "def f(n):", ...body.map((line) => `    ${line}`));
 
   test("locals and module constants are written out, and the host is read", () => {
-    expect(servicesOf({ "m.py": call('url = f"http://orders.x/v1/{n}"', "requests.get(url)") }, "m.py::f")).toEqual(['GET orders.x f"http://orders.x/v1/{n}"']);
-    expect(servicesOf({ "m.py": call('requests.get(f"{BASE}/v1/{n}")') }, "m.py::f")).toEqual(['GET orders.x f"http://orders.x/v1/{n}"']);
-    expect(servicesOf({ "m.py": call('requests.get(BASE + "/v1")') }, "m.py::f")).toEqual(['GET orders.x "http://orders.x/v1"']);
-    expect(servicesOf({ "m.py": call("requests.get(BASE.format(n))") }, "m.py::f")).toEqual(["GET orders.x 'http://orders.x'"]);
+    expect(servicesOf({ "m.py": call('url = f"http://tickets.x/v1/{n}"', "requests.get(url)") }, "m.py::f")).toEqual(['GET tickets.x f"http://tickets.x/v1/{n}"']);
+    expect(servicesOf({ "m.py": call('requests.get(f"{BASE}/v1/{n}")') }, "m.py::f")).toEqual(['GET tickets.x f"http://tickets.x/v1/{n}"']);
+    expect(servicesOf({ "m.py": call('requests.get(BASE + "/v1")') }, "m.py::f")).toEqual(['GET tickets.x "http://tickets.x/v1"']);
+    expect(servicesOf({ "m.py": call("requests.get(BASE.format(n))") }, "m.py::f")).toEqual(["GET tickets.x 'http://tickets.x'"]);
   });
 
   test("moving a literal URL into a local is no change; a changed host is", async () => {
-    const before = { "m.py": call("requests.get('http://orders.x/v1')") };
-    expect((await report(before, { "m.py": call("url = 'http://orders.x/v1'", "requests.get(url)") })).services).toEqual([]);
-    const moved = await report(before, { "m.py": call("url = 'http://orders.y/v1'", "requests.get(url)") });
-    expect(moved.services.map((s) => s.service)).toEqual(["orders.x", "orders.y"]);
+    const before = { "m.py": call("requests.get('http://tickets.x/v1')") };
+    expect((await report(before, { "m.py": call("url = 'http://tickets.x/v1'", "requests.get(url)") })).services).toEqual([]);
+    const moved = await report(before, { "m.py": call("url = 'http://tickets.y/v1'", "requests.get(url)") });
+    expect(moved.services.map((s) => s.service)).toEqual(["tickets.x", "tickets.y"]);
   });
 
   test("a changed URL constant shows on the unchanged function that uses it", async () => {
     const file = (host: string): FileSpec => lines("import requests", `BASE = 'http://${host}/a'`, "def f():", "    requests.get(BASE)");
-    const r = await report({ "m.py": file("orders.x") }, { "m.py": file("orders.y") });
-    expect(r.services.map((s) => `${s.service} ${s.before.length} ${s.after.length}`)).toEqual(["orders.x 1 0", "orders.y 0 1"]);
+    const r = await report({ "m.py": file("tickets.x") }, { "m.py": file("tickets.y") });
+    expect(r.services.map((s) => `${s.service} ${s.before.length} ${s.after.length}`)).toEqual(["tickets.x 1 0", "tickets.y 0 1"]);
   });
 
   test("credentials are masked and verify is part of the call", async () => {
@@ -91,7 +91,7 @@ describe("outside systems", () => {
 
   test("a publish with a routing key shows the key, however long the call is", async () => {
     const long = `'${"a".repeat(130)}'`;
-    expect(await outside("def f(x):", `    x.publish(${long}, Message(routing_key='orders.new'))`)).toEqual(["x.publish(routing_key='orders.new', ...)"]);
+    expect(await outside("def f(x):", `    x.publish(${long}, Message(routing_key='tickets.new'))`)).toEqual(["x.publish(routing_key='tickets.new', ...)"]);
     expect(await outside("def f(x):", "    m = Message(1, routing_key=x.key)", "    x.publish(m)")).toEqual(["x.publish(routing_key=x.key, ...)"]);
   });
 });

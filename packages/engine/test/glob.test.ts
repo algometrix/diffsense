@@ -3,7 +3,7 @@ import { globMatch } from "../src/glob.js";
 
 describe("globMatch", () => {
   test("* matches any text, including none", () => {
-    expect(globMatch("handle_*", "handle_order")).toBe(true);
+    expect(globMatch("handle_*", "handle_ticket")).toBe(true);
     expect(globMatch("handle_*", "handle_")).toBe(true);
     expect(globMatch("*.py", "app/x.py")).toBe(true);
     expect(globMatch("a*b*c", "abxc")).toBe(true);

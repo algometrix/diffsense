@@ -237,9 +237,9 @@ export interface ClassFacts {
   /** Dotted path of enclosing classes and functions, e.g. "Outer.Inner"; matches the class unit's qualifiedName. */
   qualifiedName: string;
   bases: string[];
-  /** Class-level "table = OrderRow" gives {table: "OrderRow"}. */
+  /** Class-level "table = TicketRow" gives {table: "TicketRow"}. */
   attributes: Record<string, string>;
-  /** Declared attribute types: class-level "repo: InvoiceRepo" and "self.repo: InvoiceRepo = ..." in a method. */
+  /** Declared attribute types: class-level "repo: ReceiptRepo" and "self.repo: ReceiptRepo = ..." in a method. */
   attributeTypes: Record<string, string>;
   /** Value text of every `self.<attr> = ...` in the class's methods, in order; "" for a tuple or augmented write. */
   attributeWrites: Record<string, string[]>;

@@ -211,7 +211,7 @@ export function linkFacts(units: Unit[], facts: Map<string, UnitFacts>, fileFact
 
 /**
  * A router prefix and a route path as one path, with one slash where they meet: a path read from a table key
- * (`ROUTES["orders"]` gives "orders") has no slash of its own.
+ * (`ROUTES["tickets"]` gives "tickets") has no slash of its own.
  */
 function joinRoute(prefix: string, path: string): string {
   if (prefix === "" || path === "") return prefix + path;

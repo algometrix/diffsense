@@ -55,7 +55,7 @@ describe("callGraphTree", () => {
       place("svc.py::apply", "a.py::Emitter.emit", 27),
       place("svc.py::Service.check", "svc.py::apply", 134),
       place("tasks/refresh.py::run", "svc.py::apply", 23, { certainty: "possible" }),
-      place("api/routes.py::post_check", "svc.py::Service.check", 8, { entry_points: ["POST /orders"] }),
+      place("api/routes.py::post_check", "svc.py::Service.check", 8, { entry_points: ["POST /tickets"] }),
       place("tests/test_a.py::test_emit", "a.py::Emitter.emit", 5, { is_test: true }),
     ],
   } as unknown as Report;
@@ -68,7 +68,7 @@ describe("callGraphTree", () => {
     expect(outline(section("callgraph/in").children)).toEqual([
       "called by apply | svc.py:27",
       "  called by check | svc.py:134  Service",
-      "    called by post_check | API request: POST /orders  routes.py:8",
+      "    called by post_check | API request: POST /tickets  routes.py:8",
       "  called by run | refresh.py:23  not certain",
     ]);
   });

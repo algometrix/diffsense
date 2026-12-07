@@ -9,7 +9,7 @@ const place = (from: string, to: string, line: number, extra: Partial<CallPlace>
 const picked = { id: "a.py::pick", is_test: false, status: "added", kinds: [], file: "a.py", details: [], lines: { base: null, head: { start: 3, end: 9 } }, callers: [], tests: [] } as unknown as ReportUnit;
 const report = (callers: CallPlace[], extra: Partial<Report> = {}): Report => ({ units: [picked], call_edges: [], callers, ...extra }) as unknown as Report;
 const edge = (from: string, to: string, change: CallEdge["change"]): CallEdge => ({ from, to, change, certainty: "confirmed", certainty_source: "engine" });
-const GET = { entry_points: ["GET /orders/{id}"] };
+const GET = { entry_points: ["GET /tickets/{id}"] };
 
 /** Each path as "START text | hop:line > hop:line > target", the way a person reads the row. */
 const rows = (graph: CallGraph): string[] =>
@@ -19,8 +19,8 @@ describe("buildCallGraph", () => {
   test("each way to the function is one path, from what starts it to the function", () => {
     const graph = buildCallGraph(report([place("b.py::mid", "a.py::pick", 1), place("c.py::get", "b.py::mid", 2, GET), place("c.py::get", "a.py::pick", 3, GET)]), "a.py::pick");
     expect(rows(graph)).toEqual([
-      "API request: GET /orders/{id} | get:3 > pick",
-      "API request: GET /orders/{id} | get:2 > mid:1 > pick",
+      "API request: GET /tickets/{id} | get:3 > pick",
+      "API request: GET /tickets/{id} | get:2 > mid:1 > pick",
     ]);
   });
 
@@ -31,7 +31,7 @@ describe("buildCallGraph", () => {
       place("c.py::get", "a.py::pick", 7, GET),
     ]), "a.py::pick");
     expect(rows(graph)).toEqual([
-      "API request: GET /orders/{id} | get:7 > pick",
+      "API request: GET /tickets/{id} | get:7 > pick",
       "Background job: refresh | loop:5 > pick",
       "no start | orphan:9 > pick",
     ]);
@@ -46,7 +46,7 @@ describe("buildCallGraph", () => {
     const job = { entry_points: ["job loop"] };
     const graph = buildCallGraph(report([place("j.py::loop", "a.py::pick", 1, job), place("m.py::boot", "j.py::loop", 2), place("c.py::get", "m.py::boot", 3, GET)]), "a.py::pick");
     expect(rows(graph)).toEqual([
-      "API request: GET /orders/{id} | get:3 > boot:2 > loop:1 > pick",
+      "API request: GET /tickets/{id} | get:3 > boot:2 > loop:1 > pick",
       "Background job: loop | loop:1 > pick",
     ]);
   });
@@ -72,9 +72,9 @@ describe("buildCallGraph", () => {
 
 describe("callGraphPage", () => {
   test("an endpoint that is picked itself is its own path and says what starts it", () => {
-    const { html } = callGraphPage(buildCallGraph(report([], { entry_points: { "a.py::pick": ["POST /orders"] } }), "a.py::pick"), "n");
+    const { html } = callGraphPage(buildCallGraph(report([], { entry_points: { "a.py::pick": ["POST /tickets"] } }), "a.py::pick"), "n");
     expect(html).toContain("Started by <b>1 API request</b>.");
-    expect(html).toMatch(/<span class="badge api"[^>]*>API<\/span><code>POST \/<wbr>orders<\/code>/);
+    expect(html).toMatch(/<span class="badge api"[^>]*>API<\/span><code>POST \/<wbr>tickets<\/code>/);
   });
 
   test("every name opens the line where it makes its call, and the title opens the function", () => {
@@ -94,8 +94,8 @@ describe("callGraphPage", () => {
     const changedUnit = { ...picked, status: "changed", kinds: ["call-added", "call-removed"], details: ["boundary: 20 -> 30 (line 5)"] } as unknown as ReportUnit;
     const graph = buildCallGraph({ ...report([]), units: [changedUnit], call_edges: [edge("a.py::pick", "b.py::fresh", "new"), edge("a.py::pick", "b.py::gone", "removed"), edge("a.py::pick", "b.py::kept", "unchanged"), edge("a.py::pick", "unresolved:conn.execute", "removed")] } as unknown as Report, "a.py::pick");
     const { html } = callGraphPage(graph, "n");
-    const order = ["What changed", "calls something new", "boundary: 20 -&gt; 30 (line 5)", "New calls", "fresh", "No longer called", "gone", "conn.<wbr>execute", "Still called", "kept"];
-    const at = order.map((text) => html.indexOf(text));
+    const ticket = ["What changed", "calls something new", "boundary: 20 -&gt; 30 (line 5)", "New calls", "fresh", "No longer called", "gone", "conn.<wbr>execute", "Still called", "kept"];
+    const at = ticket.map((text) => html.indexOf(text));
     expect(at.every((index) => index > 0)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });

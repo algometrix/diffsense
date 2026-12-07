@@ -35,163 +35,163 @@ The report compares the head with the merge base of the base and the head, so it
 
 ## An example run
 
-The examples below are real output, from a small made-up demo repository, `shop-demo`. It is a FastAPI shop service: routes for `POST /orders` and `GET /orders/{order_id}`, an `OrdersRepo` that writes to an `orders` table with SQLAlchemy, alembic migrations, and an httpx client class, `PaymentsGateway`, for an outside payment service. Its `.diffsense.yml` names the two wrapper methods of that class (see [the setup file](setup-file.md#an-example)).
-The branch `checkout-through-gateway` changes 11 files in one commit: `POST /orders` now saves the order, charges it through `PaymentsGateway.charge`, and marks the order `cancelled` when the charge fails; a migration adds a `shipped_at` column with a partial index; a new route `POST /orders/{order_id}/ship` sets it; a job reads the payment status in a new way; and a new setting gives the HTTP calls a timeout.
+The examples below are real output, from a small made-up demo repository, `box-office-demo`. It is a FastAPI box office service: routes for `POST /tickets` and `GET /tickets/{ticket_id}`, a `TicketsRepo` that writes to a `tickets` table with SQLAlchemy, alembic migrations, and an httpx client class, `PaymentsGateway`, for an outside payment service. Its `.diffsense.yml` names the two wrapper methods of that class (see [the setup file](setup-file.md#an-example)).
+The branch `booking-through-gateway` changes 11 files in one commit: `POST /tickets` now saves the ticket, charges it through `PaymentsGateway.charge`, and marks the ticket `cancelled` when the charge fails; a migration adds an `issued_at` column with a partial index; a new route `POST /tickets/{ticket_id}/issue` sets it; a job reads the payment status in a new way; and a new setting gives the HTTP calls a timeout.
 
 ```
-cd ~/shop-demo
-diffsense report --base main --head checkout-through-gateway
+cd ~/box-office-demo
+diffsense report --base main --head booking-through-gateway
 ```
 
 ```
-DIFFSENSE  shop-demo  bffaecc..79f323d
+DIFFSENSE  box-office-demo  2b5c2aa..8213784
 
 Changed units (27)
-  added  alembic/versions/0002_add_shipped_at.py::<module>
-  added  alembic/versions/0002_add_shipped_at.py::downgrade
-  added  alembic/versions/0002_add_shipped_at.py::upgrade
-  added  shop/clients/payments.py::PaymentFailed
-  added  shop/clients/payments.py::PaymentFailed.__init__
-  added  shop/clients/payments.py::PaymentsGateway.charge
-  changed  shop/clients/payments.py::PaymentsGateway.http_get
+  added  alembic/versions/0002_add_issued_at.py::<module>
+  added  alembic/versions/0002_add_issued_at.py::downgrade
+  added  alembic/versions/0002_add_issued_at.py::upgrade
+  added  box_office/clients/payments.py::PaymentFailed
+  added  box_office/clients/payments.py::PaymentFailed.__init__
+  added  box_office/clients/payments.py::PaymentsGateway.charge
+  changed  box_office/clients/payments.py::PaymentsGateway.http_get
            response: added timeout=settings.payments_timeout_seconds (line 17)
-  changed  shop/clients/payments.py::PaymentsGateway.http_post
+  changed  box_office/clients/payments.py::PaymentsGateway.http_post
            response: added timeout=settings.payments_timeout_seconds (line 22)
-  changed  shop/db/orders_repo.py::<module>  [import]
+  changed  box_office/db/tables.py::<module>  [constant]
+           tickets: added Column("issued_at", DateTime, nullable=True) (line 5)
+  changed  box_office/db/tickets_repo.py::<module>  [import]
            import added: from sqlalchemy import insert, select, update
            import removed: from sqlalchemy import insert, select
-  added  shop/db/orders_repo.py::OrdersRepo.mark_shipped
-  changed  shop/db/orders_repo.py::OrdersRepo.save  [constant]
+  added  box_office/db/tickets_repo.py::TicketsRepo.mark_issued
+  changed  box_office/db/tickets_repo.py::TicketsRepo.save  [constant]
            stmt.status: "new" -> "pending" (line 14)
-  added  shop/db/orders_repo.py::OrdersRepo.set_status
-  changed  shop/db/tables.py::<module>  [constant]
-           orders: added Column("shipped_at", DateTime, nullable=True) (line 5)
-  changed  shop/jobs.py::run_payment_check  [return-value, call-added]
-  added  shop/metrics.py::<module>
-  changed  shop/routes/orders.py::<module>  [import]
-           import added: from shop.clients.payments import PaymentsGateway
-           import added: from shop.deps import get_orders_repo, get_payments_gateway
-           import added: from shop.services.checkout import checkout
-           import removed: from shop.deps import get_orders_repo
-  added  shop/routes/orders.py::ship_order
-  changed  shop/routes/orders.py::submit_order  [signature, condition, error-handling, return-value, call-added, call-removed]
-  added  shop/services/checkout.py::<module>
-  added  shop/services/checkout.py::checkout
-  changed  shop/settings.py::Settings
+  added  box_office/db/tickets_repo.py::TicketsRepo.set_status
+  changed  box_office/jobs.py::run_payment_check  [return-value, call-added]
+  added  box_office/metrics.py::<module>
+  changed  box_office/routes/tickets.py::<module>  [import]
+           import added: from box_office.clients.payments import PaymentsGateway
+           import added: from box_office.deps import get_tickets_repo, get_payments_gateway
+           import added: from box_office.services.booking import booking
+           import removed: from box_office.deps import get_tickets_repo
+  added  box_office/routes/tickets.py::issue_ticket
+  changed  box_office/routes/tickets.py::submit_ticket  [signature, condition, error-handling, return-value, call-added, call-removed]
+  added  box_office/services/booking.py::<module>
+  added  box_office/services/booking.py::booking
+  changed  box_office/settings.py::Settings
            field added: payments_timeout_seconds: float = 5.0 (line 7)
-  added  tests/helpers.py::add_order
+  added  tests/helpers.py::add_ticket
   added  tests/helpers.py::status_of
-  added  tests/test_checkout.py::<module>
-  added  tests/test_checkout.py::FailingGateway
-  added  tests/test_checkout.py::FailingGateway.charge
-  added  tests/test_checkout.py::test_checkout_cancels_on_failure
+  added  tests/test_booking.py::<module>
+  added  tests/test_booking.py::FailingGateway
+  added  tests/test_booking.py::FailingGateway.charge
+  added  tests/test_booking.py::test_booking_cancels_on_failure
 
 Changed calls (21)
-  ~ shop/clients/payments.py::PaymentFailed.__init__ -> shop/clients/payments.py::PaymentsGateway.__init__  (possible)
-  ~ shop/clients/payments.py::PaymentFailed.__init__ -> shop/db/orders_repo.py::OrdersRepo.__init__  (possible)
-  + shop/clients/payments.py::PaymentsGateway.charge -> shop/clients/payments.py::PaymentsGateway.http_post  (confirmed)
-  ? shop/jobs.py::run_payment_check -> unresolved:payment.get  (unresolved)
-  + shop/routes/orders.py::ship_order -> shop/db/orders_repo.py::OrdersRepo.mark_shipped  (confirmed)
-  + shop/routes/orders.py::ship_order -> shop/deps.py::get_orders_repo  (confirmed)
-  - shop/routes/orders.py::submit_order -> shop/db/orders_repo.py::OrdersRepo.save  (confirmed)
-  + shop/routes/orders.py::submit_order -> shop/deps.py::get_payments_gateway  (confirmed)
-  + shop/routes/orders.py::submit_order -> shop/services/checkout.py::checkout  (confirmed)
-  + shop/services/checkout.py::checkout -> shop/clients/payments.py::PaymentsGateway.charge  (confirmed)
-  + shop/services/checkout.py::checkout -> shop/db/orders_repo.py::OrdersRepo.save  (confirmed)
-  + shop/services/checkout.py::checkout -> shop/db/orders_repo.py::OrdersRepo.set_status  (confirmed)
-  ? shop/services/checkout.py::checkout -> unresolved:checkouts.labels  (unresolved)
-  ? shop/services/checkout.py::checkout -> unresolved:checkouts.labels(result="cancelled").inc  (unresolved)
-  ? shop/services/checkout.py::checkout -> unresolved:checkouts.labels(result="paid").inc  (unresolved)
-  ? tests/helpers.py::add_order -> unresolved:session.add  (unresolved)
-  ? tests/helpers.py::add_order -> unresolved:session.commit  (unresolved)
+  ~ box_office/clients/payments.py::PaymentFailed.__init__ -> box_office/clients/payments.py::PaymentsGateway.__init__  (possible)
+  ~ box_office/clients/payments.py::PaymentFailed.__init__ -> box_office/db/tickets_repo.py::TicketsRepo.__init__  (possible)
+  + box_office/clients/payments.py::PaymentsGateway.charge -> box_office/clients/payments.py::PaymentsGateway.http_post  (confirmed)
+  ? box_office/jobs.py::run_payment_check -> unresolved:payment.get  (unresolved)
+  + box_office/routes/tickets.py::issue_ticket -> box_office/db/tickets_repo.py::TicketsRepo.mark_issued  (confirmed)
+  + box_office/routes/tickets.py::issue_ticket -> box_office/deps.py::get_tickets_repo  (confirmed)
+  - box_office/routes/tickets.py::submit_ticket -> box_office/db/tickets_repo.py::TicketsRepo.save  (confirmed)
+  + box_office/routes/tickets.py::submit_ticket -> box_office/deps.py::get_payments_gateway  (confirmed)
+  + box_office/routes/tickets.py::submit_ticket -> box_office/services/booking.py::booking  (confirmed)
+  + box_office/services/booking.py::booking -> box_office/clients/payments.py::PaymentsGateway.charge  (confirmed)
+  + box_office/services/booking.py::booking -> box_office/db/tickets_repo.py::TicketsRepo.save  (confirmed)
+  + box_office/services/booking.py::booking -> box_office/db/tickets_repo.py::TicketsRepo.set_status  (confirmed)
+  ? box_office/services/booking.py::booking -> unresolved:bookings.labels  (unresolved)
+  ? box_office/services/booking.py::booking -> unresolved:bookings.labels(result="cancelled").inc  (unresolved)
+  ? box_office/services/booking.py::booking -> unresolved:bookings.labels(result="paid").inc  (unresolved)
+  ? tests/helpers.py::add_ticket -> unresolved:session.add  (unresolved)
+  ? tests/helpers.py::add_ticket -> unresolved:session.commit  (unresolved)
   ? tests/helpers.py::status_of -> unresolved:session.execute  (unresolved)
-  ? tests/helpers.py::status_of -> unresolved:session.execute("SELECT status FROM orders WHERE id = :id", {"id": order_id}).scalar  (unresolved)
-  + tests/test_checkout.py::test_checkout_cancels_on_failure -> shop/services/checkout.py::checkout  (confirmed)
-  + tests/test_checkout.py::test_checkout_cancels_on_failure -> tests/test_checkout.py::FailingGateway  (confirmed)
+  ? tests/helpers.py::status_of -> unresolved:session.execute("SELECT status FROM tickets WHERE id = :id", {"id": ticket_id}).scalar  (unresolved)
+  + tests/test_booking.py::test_booking_cancels_on_failure -> box_office/services/booking.py::booking  (confirmed)
+  + tests/test_booking.py::test_booking_cancels_on_failure -> tests/test_booking.py::FailingGateway  (confirmed)
 
 Outside services (1 direct, 3 through helper functions)
-  POST /orders  PaymentsGateway: 0 call site(s) before, 1 now
+  POST /tickets  PaymentsGateway: 0 call site(s) before, 1 now
     now  POST "/charges"  when: always  (confirmed)
   Through helper functions (3)
-    + shop/routes/orders.py::submit_order  (confirmed)  checkout(repo, gateway, body.buyer_id, body.total_cents)  when: always  entry points: POST /orders  reaches: POST "/charges" (confirmed)
-    + shop/services/checkout.py::checkout  (confirmed)  gateway.charge(order_id [expanded: repo.save(buyer_id, total_cents)], total_cents)  when: always  entry points: POST /orders  reaches: POST "/charges" (confirmed)
-    + tests/test_checkout.py::test_checkout_cancels_on_failure  (confirmed)  checkout(repo, FailingGateway(), buyer_id=1, total_cents=500)  when: always  entry points: none  reaches: POST "/charges" (confirmed)
+    + box_office/routes/tickets.py::submit_ticket  (confirmed)  booking(repo, gateway, body.buyer_id, body.total_cents)  when: always  entry points: POST /tickets  reaches: POST "/charges" (confirmed)
+    + box_office/services/booking.py::booking  (confirmed)  gateway.charge(ticket_id [expanded: repo.save(buyer_id, total_cents)], total_cents)  when: always  entry points: POST /tickets  reaches: POST "/charges" (confirmed)
+    + tests/test_booking.py::test_booking_cancels_on_failure  (confirmed)  booking(repo, FailingGateway(), buyer_id=1, total_cents=500)  when: always  entry points: none  reaches: POST "/charges" (confirmed)
 
 Data (1 tables)
-  orders
-    structure  add_column shipped_at
-    structure  create_index ix_orders_shipped_at (shipped_at) WHERE shipped_at IS NOT NULL
-    structure  column added in code shipped_at DateTime, nullable=True
-    use        new update columns: status, shipped_at  where: orders.c.id == order_id and orders.c.status == "paid"
-    use        new update columns: status  where: orders.c.id == order_id
+  tickets
+    structure  add_column issued_at
+    structure  create_index ix_tickets_issued_at (issued_at) WHERE issued_at IS NOT NULL
+    structure  column added in code issued_at DateTime, nullable=True
+    use        new update columns: status, issued_at  where: tickets.c.id == ticket_id and tickets.c.status == "paid"
+    use        new update columns: status  where: tickets.c.id == ticket_id
     use        new select columns: status  where: id = :id
 
 Contracts (10)
-  raises  shop/clients/payments.py::PaymentsGateway.charge  - => PaymentFailed
-  metric  shop/metrics.py::<module>  - => shop_checkouts_total
-  log-line  shop/routes/orders.py::submit_order  "order created" => -
-  raises  shop/routes/orders.py::submit_order  - => HTTPException
-  signature  shop/routes/orders.py::submit_order  (body: NewOrder, repo: OrdersRepo = Depends(get_orders_repo)) => (body: NewOrder, repo: OrdersRepo = Depends(get_orders_repo), gateway: PaymentsGateway = Depends(get_payments_gateway))
-  log-line  shop/routes/orders.py::ship_order  - => "order shipped"
-  route  shop/routes/orders.py::ship_order  - => POST /orders/{order_id}/ship
-  log-line  shop/services/checkout.py::checkout  - => "checkout cancelled"
-  config-key  shop/settings.py::Settings  - => payments_timeout_seconds
-  raises  tests/test_checkout.py::FailingGateway.charge  - => RuntimeError
+  raises  box_office/clients/payments.py::PaymentsGateway.charge  - => PaymentFailed
+  metric  box_office/metrics.py::<module>  - => box_office_bookings_total
+  log-line  box_office/routes/tickets.py::submit_ticket  "ticket created" => -
+  raises  box_office/routes/tickets.py::submit_ticket  - => HTTPException
+  signature  box_office/routes/tickets.py::submit_ticket  (body: NewTicket, repo: TicketsRepo = Depends(get_tickets_repo)) => (body: NewTicket, repo: TicketsRepo = Depends(get_tickets_repo), gateway: PaymentsGateway = Depends(get_payments_gateway))
+  log-line  box_office/routes/tickets.py::issue_ticket  - => "ticket issued"
+  route  box_office/routes/tickets.py::issue_ticket  - => POST /tickets/{ticket_id}/issue
+  log-line  box_office/services/booking.py::booking  - => "booking cancelled"
+  config-key  box_office/settings.py::Settings  - => payments_timeout_seconds
+  raises  tests/test_booking.py::FailingGateway.charge  - => RuntimeError
 
 Unrecognised (2)
-  head  tests/helpers.py:6  query  session.add(order)
+  head  tests/helpers.py:6  query  session.add(ticket)
   head  tests/helpers.py:7  query  session.commit()
 ```
 
-The `POST /orders` group counts every PaymentsGateway call the entry point can reach, before and after: the route made no payment call before, and now makes one. The "Through helper functions" block names each new call on the way to it. The test `test_checkout_cancels_on_failure` is there too, with `entry points: none`: `checkout` types its `gateway` parameter as `PaymentsGateway`, so the call is followed to the real class, even though the test passes a fake.
+The `POST /tickets` group counts every PaymentsGateway call the entry point can reach, before and after: the route made no payment call before, and now makes one. The "Through helper functions" block names each new call on the way to it. The test `test_booking_cancels_on_failure` is there too, with `entry points: none`: `booking` types its `gateway` parameter as `PaymentsGateway`, so the call is followed to the real class, even though the test passes a fake.
 The two `~` lines in Changed calls are `possible`: `super().__init__(...)` in `PaymentFailed` matched two `__init__` methods by name. The two Unrecognised lines are session writes in a test helper that the tool has no rule for.
 
-On this demo, a run took about half a second (measured on `shop-demo` only: five runs of the command above, 0.36 to 0.49 s).
+On this demo, a run took about half a second (measured on `box-office-demo` only: five runs of the command above, 0.36 to 0.49 s).
 
 Look at only the changes under one folder:
 
 ```
-diffsense report --base main --head checkout-through-gateway --path shop/db
+diffsense report --base main --head booking-through-gateway --path box_office/db
 ```
 
 ```
-DIFFSENSE  shop-demo  bffaecc..79f323d
+DIFFSENSE  box-office-demo  2b5c2aa..8213784
 
 Changed units (5)
-  changed  shop/db/orders_repo.py::<module>  [import]
+  changed  box_office/db/tables.py::<module>  [constant]
+           tickets: added Column("issued_at", DateTime, nullable=True) (line 5)
+  changed  box_office/db/tickets_repo.py::<module>  [import]
            import added: from sqlalchemy import insert, select, update
            import removed: from sqlalchemy import insert, select
-  added  shop/db/orders_repo.py::OrdersRepo.mark_shipped
-  changed  shop/db/orders_repo.py::OrdersRepo.save  [constant]
+  added  box_office/db/tickets_repo.py::TicketsRepo.mark_issued
+  changed  box_office/db/tickets_repo.py::TicketsRepo.save  [constant]
            stmt.status: "new" -> "pending" (line 14)
-  added  shop/db/orders_repo.py::OrdersRepo.set_status
-  changed  shop/db/tables.py::<module>  [constant]
-           orders: added Column("shipped_at", DateTime, nullable=True) (line 5)
+  added  box_office/db/tickets_repo.py::TicketsRepo.set_status
 
 Changed calls (0)
 
 Outside services (1)
-  POST /orders  PaymentsGateway: 0 call site(s) before, 1 now
+  POST /tickets  PaymentsGateway: 0 call site(s) before, 1 now
     now  POST "/charges"  when: always  (confirmed)
 
 Data (1 tables)
-  orders
-    structure  column added in code shipped_at DateTime, nullable=True
-    use        new update columns: status, shipped_at  where: orders.c.id == order_id and orders.c.status == "paid"
-    use        new update columns: status  where: orders.c.id == order_id
+  tickets
+    structure  column added in code issued_at DateTime, nullable=True
+    use        new update columns: status, issued_at  where: tickets.c.id == ticket_id and tickets.c.status == "paid"
+    use        new update columns: status  where: tickets.c.id == ticket_id
 
 Contracts (0)
 
 Unrecognised (0)
 ```
 
-Units, calls, data and contracts are limited to files under `shop/db`. The migration is under `alembic/`, so its structure lines are gone; the column added to the `Table(...)` in `shop/db/tables.py` and the two new updates in `OrdersRepo` remain. The services section still shows the `POST /orders` group, with its call in `shop/clients/payments.py`, outside `shop/db`.
+Units, calls, data and contracts are limited to files under `box_office/db`. The migration is under `alembic/`, so its structure lines are gone; the column added to the `Table(...)` in `box_office/db/tables.py` and the two new updates in `TicketsRepo` remain. The services section still shows the `POST /tickets` group, with its call in `box_office/clients/payments.py`, outside `box_office/db`.
 
 Get Markdown or JSON, and write it to a file:
 
 ```
-diffsense contracts --base main --head checkout-through-gateway --format md
-diffsense report --base main --head checkout-through-gateway --format json --out report.json
+diffsense contracts --base main --head booking-through-gateway --format md
+diffsense report --base main --head booking-through-gateway --format json --out report.json
 ```
 
 The Markdown output of `contracts`:
@@ -201,36 +201,36 @@ The Markdown output of `contracts`:
 
 | Kind | Unit | Before | After |
 | --- | --- | --- | --- |
-| raises | `shop/clients/payments.py::PaymentsGateway.charge` | `-` | `PaymentFailed` |
-| metric | `shop/metrics.py::<module>` | `-` | `shop_checkouts_total` |
-| log-line | `shop/routes/orders.py::submit_order` | `"order created"` | `-` |
-| raises | `shop/routes/orders.py::submit_order` | `-` | `HTTPException` |
-| signature | `shop/routes/orders.py::submit_order` | `(body: NewOrder, repo: OrdersRepo = Depends(get_orders_repo))` | `(body: NewOrder, repo: OrdersRepo = Depends(get_orders_repo), gateway: PaymentsGateway = Depends(get_payments_gateway))` |
-| log-line | `shop/routes/orders.py::ship_order` | `-` | `"order shipped"` |
-| route | `shop/routes/orders.py::ship_order` | `-` | `POST /orders/{order_id}/ship` |
-| log-line | `shop/services/checkout.py::checkout` | `-` | `"checkout cancelled"` |
-| config-key | `shop/settings.py::Settings` | `-` | `payments_timeout_seconds` |
-| raises | `tests/test_checkout.py::FailingGateway.charge` | `-` | `RuntimeError` |
+| raises | `box_office/clients/payments.py::PaymentsGateway.charge` | `-` | `PaymentFailed` |
+| metric | `box_office/metrics.py::<module>` | `-` | `box_office_bookings_total` |
+| log-line | `box_office/routes/tickets.py::submit_ticket` | `"ticket created"` | `-` |
+| raises | `box_office/routes/tickets.py::submit_ticket` | `-` | `HTTPException` |
+| signature | `box_office/routes/tickets.py::submit_ticket` | `(body: NewTicket, repo: TicketsRepo = Depends(get_tickets_repo))` | `(body: NewTicket, repo: TicketsRepo = Depends(get_tickets_repo), gateway: PaymentsGateway = Depends(get_payments_gateway))` |
+| log-line | `box_office/routes/tickets.py::issue_ticket` | `-` | `"ticket issued"` |
+| route | `box_office/routes/tickets.py::issue_ticket` | `-` | `POST /tickets/{ticket_id}/issue` |
+| log-line | `box_office/services/booking.py::booking` | `-` | `"booking cancelled"` |
+| config-key | `box_office/settings.py::Settings` | `-` | `payments_timeout_seconds` |
+| raises | `tests/test_booking.py::FailingGateway.charge` | `-` | `RuntimeError` |
 ```
 
 Use a setup file for services that are called through your own wrapper methods (see [the setup file](setup-file.md)). The tool reads `.diffsense.yml` at the head commit; `--config` reads another file instead. Give `--config` the full path: a relative path is read against the folder you run the command in.
-To see what the wrappers in `shop-demo` do, run `services` with a setup file that has only `tests: {roots: [tests]}` in it:
+To see what the wrappers in `box-office-demo` do, run `services` with a setup file that has only `tests: {roots: [tests]}` in it:
 
 ```
-diffsense services --base main --head checkout-through-gateway --config ~/no-wrappers.diffsense.yml
+diffsense services --base main --head booking-through-gateway --config ~/no-wrappers.diffsense.yml
 ```
 
 ```
 Outside services (2 direct, 4 through helper functions)
-  POST /orders  unknown: 0 call site(s) before, 1 now
+  POST /tickets  unknown: 0 call site(s) before, 1 now
     now  POST settings.payments_url + url  when: always  timeout: settings.payments_timeout_seconds  (confirmed)
   No known entry point  unknown: 2 call site(s) before, 1 now
     now  GET settings.payments_url + url  when: always  timeout: settings.payments_timeout_seconds  (confirmed)
   Through helper functions (4)
-    + shop/clients/payments.py::PaymentsGateway.charge  (confirmed)  self.http_post("/charges", {"order_id": order_id, "amount": total_cents})  when: always  entry points: POST /orders  reaches: POST settings.payments_url + url (confirmed)
-    + shop/routes/orders.py::submit_order  (confirmed)  checkout(repo, gateway, body.buyer_id, body.total_cents)  when: always  entry points: POST /orders  reaches: POST settings.payments_url + url (confirmed)
-    + shop/services/checkout.py::checkout  (confirmed)  gateway.charge(order_id [expanded: repo.save(buyer_id, total_cents)], total_cents)  when: always  entry points: POST /orders  reaches: POST settings.payments_url + url (confirmed)
-    + tests/test_checkout.py::test_checkout_cancels_on_failure  (confirmed)  checkout(repo, FailingGateway(), buyer_id=1, total_cents=500)  when: always  entry points: none  reaches: POST settings.payments_url + url (confirmed)
+    + box_office/clients/payments.py::PaymentsGateway.charge  (confirmed)  self.http_post("/charges", {"ticket_id": ticket_id, "amount": total_cents})  when: always  entry points: POST /tickets  reaches: POST settings.payments_url + url (confirmed)
+    + box_office/routes/tickets.py::submit_ticket  (confirmed)  booking(repo, gateway, body.buyer_id, body.total_cents)  when: always  entry points: POST /tickets  reaches: POST settings.payments_url + url (confirmed)
+    + box_office/services/booking.py::booking  (confirmed)  gateway.charge(ticket_id [expanded: repo.save(buyer_id, total_cents)], total_cents)  when: always  entry points: POST /tickets  reaches: POST settings.payments_url + url (confirmed)
+    + tests/test_booking.py::test_booking_cancels_on_failure  (confirmed)  booking(repo, FailingGateway(), buyer_id=1, total_cents=500)  when: always  entry points: none  reaches: POST settings.payments_url + url (confirmed)
 ```
 
 Without the wrappers, the tool sees the httpx calls inside `http_get` and `http_post`, where the path is a parameter, so each call shows `settings.payments_url + url` and the service is `unknown`. With the committed setup file (the first run above), the same change shows as one call, `POST "/charges"`, to PaymentsGateway, and `http_get`, whose only change is the timeout, gives no group: the calls that go through it still have the same paths. The group `No known entry point` holds calls that no known entry point reaches. Without the `entry_points` pattern, the job `run_payment_check` is not an entry point, so its `GET` is in that group.
@@ -289,10 +289,10 @@ What the tool does with calls to outside systems:
 Every call carries one of these words.
 
 - **`confirmed`**: the tool followed the name to exactly one definition in the repository (for example a function imported by name, `self.method` in the same class, or a parameter whose type is written in the code). You can rely on it.
-- **`possible`**: the tool found one or more definitions that could be the target, but could not prove which one. The receiver has no written type, so it matched by method name. Check these by hand. A name counts as a match only when the two files can be part of one program (one imports the other, or a third file that is no test imports both), source code never matches test code, and for names that dicts, lists, strings and files also have (`get`, `update`, `append`, ...) the receiver must be named like the class (`repo.update()` and `OrdersRepo`). With more than 5 matches the call is `unresolved`.
+- **`possible`**: the tool found one or more definitions that could be the target, but could not prove which one. The receiver has no written type, so it matched by method name. Check these by hand. A name counts as a match only when the two files can be part of one program (one imports the other, or a third file that is no test imports both), source code never matches test code, and for names that dicts, lists, strings and files also have (`get`, `update`, `append`, ...) the receiver must be named like the class (`repo.update()` and `TicketsRepo`). With more than 5 matches the call is `unresolved`.
 - **`unresolved`**: the tool could not find any definition. The call goes to a library, to an object whose type it cannot follow, or to code it could not read. The call is listed so you know it exists.
 
-In the `shop-demo` example above, 11 of the 21 changed calls are `confirmed`, 2 `possible` and 8 `unresolved` (measured on that demo only; most of the unresolved ones are calls into libraries such as the metrics client and the database session).
+In the `box-office-demo` example above, 11 of the 21 changed calls are `confirmed`, 2 `possible` and 8 `unresolved` (measured on that demo only; most of the unresolved ones are calls into libraries such as the metrics client and the database session).
 Every certainty also carries a source, `certainty_source: "engine"` in the JSON. A later version may add a second source.
 
 ## Exit codes
@@ -305,7 +305,7 @@ Every certainty also carries a source, `certainty_source: "engine"` in the JSON.
 
 `--fail-on unrecognised` gives exit code 1 when the report lists anything the engine could not read. This is for CI.
 Files in a language the engine does not read (reason `unsupported-language`), such as a changed README, do not count. Nor do lines from the base version (code the branch removed) or from files outside the change. They all stay in the report.
-In the example run above, `diffsense report --base main --head checkout-through-gateway --fail-on unrecognised` exits with 1 (two unrecognised queries, in a test helper of the head version). With `--path shop/db` added it exits with 0.
+In the example run above, `diffsense report --base main --head booking-through-gateway --fail-on unrecognised` exits with 1 (two unrecognised queries, in a test helper of the head version). With `--path box_office/db` added it exits with 0.
 `--fail-on untested` is planned for a later version and exits with code 2 today.
 
 A change with more than 500 changed Python files stops with an error. Narrow it with `--path`.

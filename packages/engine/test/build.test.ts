@@ -16,9 +16,9 @@ async function report(base: Record<string, FileSpec>, head: Record<string, FileS
 
 const unitsOf = (r: Report): string[] => r.units.map((u) => `${u.status} ${u.id} [${u.kinds.join(",")}]`);
 
-// ---- a checkout change in miniature ----
-// A FastAPI route now saves the order, charges it through the payments gateway, and cancels it when the charge
-// is declined (the gateway voids the charge first). A migration adds the shipped_at column the cancel query reads.
+// ---- a booking change in miniature ----
+// A FastAPI route now saves the ticket, charges it through the payments gateway, and cancels it when the charge
+// is declined (the gateway voids the charge first). A migration adds the issued_at column the cancel query reads.
 
 const TABLES = lines(
   "from sqlalchemy.orm import declarative_base",
@@ -26,33 +26,33 @@ const TABLES = lines(
   "Base = declarative_base()",
   "",
   "",
-  "class Order(Base):",
-  '    __tablename__ = "orders"',
+  "class Ticket(Base):",
+  '    __tablename__ = "tickets"',
 );
 
 const REPO_BASE = [
   "from sqlalchemy import insert, update",
   "",
-  "from tables import Order",
+  "from tables import Ticket",
   "",
   "",
-  "class OrdersRepo:",
-  "    table = Order",
+  "class TicketsRepo:",
+  "    table = Ticket",
   "",
-  "    async def mark_paid(self, conn, order_number):",
-  '        await conn.execute(update(self.table).where(self.table.id == order_number).values(status="paid"))',
+  "    async def mark_paid(self, conn, ticket_number):",
+  '        await conn.execute(update(self.table).where(self.table.id == ticket_number).values(status="paid"))',
 ];
 
 const REPO_HEAD = [
   ...REPO_BASE,
   "",
-  "    async def save(self, conn, order):",
-  '        await conn.execute(insert(self.table).values(total=order["total"], shipped_at=None))',
-  "        return order",
+  "    async def save(self, conn, ticket):",
+  '        await conn.execute(insert(self.table).values(total=ticket["total"], issued_at=None))',
+  "        return ticket",
   "",
-  "    async def cancel(self, conn, order_number):",
+  "    async def cancel(self, conn, ticket_number):",
   "        await conn.execute(",
-  '            update(self.table).where(self.table.id == order_number, self.table.shipped_at.is_(None)).values(status="cancelled")',
+  '            update(self.table).where(self.table.id == ticket_number, self.table.issued_at.is_(None)).values(status="cancelled")',
   "        )",
 ];
 
@@ -67,8 +67,8 @@ const CLIENT_BASE = [
   "        async with httpx.AsyncClient() as client:",
   "            return await client.post(BASE_URL + path, json=json)",
   "",
-  "    async def charge(self, order):",
-  '        r = await self.http_post("/charges", json={"amount": order["total"]})',
+  "    async def charge(self, ticket):",
+  '        r = await self.http_post("/charges", json={"amount": ticket["total"]})',
   "        return r.json() if r.status_code == 200 else None",
 ];
 
@@ -81,10 +81,10 @@ const CLIENT_HEAD = [
   "",
   ...CLIENT_BASE.slice(5),
   "",
-  "    async def charge_or_raise(self, order):",
-  '        r = await self.http_post("/charges", json={"amount": order["total"]})',
+  "    async def charge_or_raise(self, ticket):",
+  '        r = await self.http_post("/charges", json={"amount": ticket["total"]})',
   "        if r.status_code != 200:",
-  '            await self.http_post("/charges/void", json={"order_number": order["id"]})',
+  '            await self.http_post("/charges/void", json={"ticket_number": ticket["id"]})',
   "            raise PaymentDeclined(r.status_code)",
   "        return r.json()",
 ];
@@ -93,25 +93,25 @@ const ROUTES_TOP = [
   "from fastapi import APIRouter",
   "",
   "from client import PaymentDeclined, PaymentsGateway",
-  "from repo import OrdersRepo",
+  "from repo import TicketsRepo",
   "",
   "router = APIRouter()",
   "",
   "",
-  '@router.post("/orders")',
-  "async def start_checkout(order: dict, payments: PaymentsGateway, repo: OrdersRepo):",
+  '@router.post("/tickets")',
+  "async def start_booking(ticket: dict, payments: PaymentsGateway, repo: TicketsRepo):",
 ];
 
 const ROUTES_BASE = [
   ...ROUTES_TOP,
-  "    receipt = await payments.charge(order)",
-  '    await repo.mark_paid(None, order["id"])',
+  "    receipt = await payments.charge(ticket)",
+  '    await repo.mark_paid(None, ticket["id"])',
   "    return receipt",
 ];
 
 const ROUTES_HEAD = [
   ...ROUTES_TOP,
-  "    saved = await repo.save(None, order)",
+  "    saved = await repo.save(None, ticket)",
   "    try:",
   "        receipt = await payments.charge_or_raise(saved)",
   "    except PaymentDeclined:",
@@ -127,12 +127,12 @@ const MIGRATION = lines(
   "",
   "",
   "def upgrade():",
-  '    op.add_column("orders", sa.Column("shipped_at", sa.DateTime(), nullable=True))',
+  '    op.add_column("tickets", sa.Column("issued_at", sa.DateTime(), nullable=True))',
 );
 
 const CONFIG = lines("services:", "  - name: PaymentsGateway", "    wrappers: [http_post]");
 
-const checkoutRepo = () =>
+const bookingRepo = () =>
   makeRepo([
     {
       "tables.py": TABLES,
@@ -142,7 +142,7 @@ const checkoutRepo = () =>
       ".diffsense.yml": CONFIG,
     },
     {
-      "migrations/0002_shipped_at.py": MIGRATION,
+      "migrations/0002_issued_at.py": MIGRATION,
       "repo.py": lines(...REPO_HEAD),
       "client.py": lines(...CLIENT_HEAD),
       "routes.py": lines(...ROUTES_HEAD),
@@ -160,29 +160,29 @@ function finder(report: Report) {
   };
 }
 
-describe("buildReport on the checkout change", () => {
+describe("buildReport on the booking change", () => {
   test("joins change kinds, call graph, services, data and contracts into one report", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const report = await buildReport({ repoDir: dir });
     const { unit, edge } = finder(report);
 
     expect(report.schema).toBe(1);
     expect(report.unrecognised).toEqual([]);
     // view 2
-    expect(unit("routes.py::start_checkout").kinds).toEqual(expect.arrayContaining(["error-handling", "call-added", "call-removed"]));
+    expect(unit("routes.py::start_booking").kinds).toEqual(expect.arrayContaining(["error-handling", "call-added", "call-removed"]));
     // view 8
-    expect(edge("routes.py::start_checkout", "repo.py::OrdersRepo.save")).toMatchObject({ change: "new", certainty: "confirmed" });
-    expect(edge("routes.py::start_checkout", "client.py::PaymentsGateway.charge")).toMatchObject({ change: "removed" });
-    expect(edge("routes.py::start_checkout", "repo.py::OrdersRepo.mark_paid")).toMatchObject({ change: "unchanged" });
+    expect(edge("routes.py::start_booking", "repo.py::TicketsRepo.save")).toMatchObject({ change: "new", certainty: "confirmed" });
+    expect(edge("routes.py::start_booking", "client.py::PaymentsGateway.charge")).toMatchObject({ change: "removed" });
+    expect(edge("routes.py::start_booking", "repo.py::TicketsRepo.mark_paid")).toMatchObject({ change: "unchanged" });
     // view 9
-    const svc = report.services.find((s) => s.entry_point === "POST /orders" && s.service === "PaymentsGateway")!;
+    const svc = report.services.find((s) => s.entry_point === "POST /tickets" && s.service === "PaymentsGateway")!;
     expect(svc.before.map((c) => c.path)).toEqual(['"/charges"']);
     expect(svc.after.map((c) => c.path).sort()).toEqual(['"/charges"', '"/charges/void"']);
     expect(svc.after.find((c) => c.path === '"/charges/void"')!.guards).toContain("if r.status_code != 200");
     // view 10
-    const orders = report.data.find((d) => d.table === "orders")!;
-    expect(orders.structure).toMatchObject([{ op: "add_column", column: "shipped_at", nullable: true }]);
-    expect(orders.use.map((u) => [u.op, u.change]).sort()).toEqual([["insert", "new"], ["update", "new"]]);
+    const tickets = report.data.find((d) => d.table === "tickets")!;
+    expect(tickets.structure).toMatchObject([{ op: "add_column", column: "issued_at", nullable: true }]);
+    expect(tickets.use.map((u) => [u.op, u.change]).sort()).toEqual([["insert", "new"], ["update", "new"]]);
     // view 4
     expect(report.contracts).toContainEqual(
       expect.objectContaining({ kind: "raises", unit: "client.py::PaymentsGateway.charge_or_raise", before: null, after: "PaymentDeclined" }),
@@ -190,7 +190,7 @@ describe("buildReport on the checkout change", () => {
   });
 
   test("the header names the repo, 7-character commit ids and the language; fields for later versions stay empty", async () => {
-    const { dir, shas } = await checkoutRepo();
+    const { dir, shas } = await bookingRepo();
     const report = await buildReport({ repoDir: dir });
     expect(report).toMatchObject({
       repo: dir.split("/").pop(),
@@ -201,11 +201,11 @@ describe("buildReport on the checkout change", () => {
       field_traces: [],
     });
     expect(report.units.every((u) => u.callers.length === 0 && u.tests.length === 0)).toBe(true);
-    expect(report.units.find((u) => u.id === "repo.py::OrdersRepo.mark_paid")).toBeUndefined();
+    expect(report.units.find((u) => u.id === "repo.py::TicketsRepo.mark_paid")).toBeUndefined();
   });
 
   test("the same two refs give a byte-identical JSON report", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const first = JSON.stringify(await buildReport({ repoDir: dir }));
     const second = JSON.stringify(await buildReport({ repoDir: dir }));
     expect(second).toBe(first);
@@ -259,7 +259,7 @@ describe("buildReport inputs", () => {
   });
 
   test("configPath reads the setup file from disk instead of the repo", async () => {
-    const { dir } = await checkoutRepo();
+    const { dir } = await bookingRepo();
     const configPath = join(dir, "..", `outside-${Date.now()}.yml`);
     await writeFile(configPath, "services: []\n");
     const report = await buildReport({ repoDir: dir, configPath });
@@ -341,60 +341,60 @@ describe("views across versions", () => {
   });
 
   test("a constructor call reaches the service calls made in __init__", async () => {
-    const config = lines("services:", "  - name: Billing", "    wrappers: [http_get]");
-    const billing = (path: string) =>
+    const config = lines("services:", "  - name: Ticketing", "    wrappers: [http_get]");
+    const ticketing = (path: string) =>
       lines(
-        "class Billing:",
+        "class Ticketing:",
         "    def __init__(self, http):",
         `        self.plan = http.http_get("/${path}")`,
       );
-    const job = lines("from billing import Billing", "", "", "def run(http):", "    return Billing(http)", "", 'if __name__ == "__main__":', "    run(None)");
+    const job = lines("from ticketing import Ticketing", "", "", "def run(http):", "    return Ticketing(http)", "", 'if __name__ == "__main__":', "    run(None)");
     const { dir } = await makeRepo([
-      { ".diffsense.yml": config, "billing.py": billing("plans"), "job.py": job },
-      { "billing.py": billing("plans_v2") },
+      { ".diffsense.yml": config, "ticketing.py": ticketing("plans"), "job.py": job },
+      { "ticketing.py": ticketing("plans_v2") },
     ]);
     const report = await buildReport({ repoDir: dir });
     const run = report.services.find((s) => s.entry_point === "command run");
-    expect(run).toMatchObject({ service: "Billing" });
+    expect(run).toMatchObject({ service: "Ticketing" });
     expect(run!.before.map((c) => c.path)).toEqual(['"/plans"']);
-    expect(run!.after.map((c) => [c.path, c.unit])).toEqual([['"/plans_v2"', "billing.py::Billing.__init__"]]);
+    expect(run!.after.map((c) => [c.path, c.unit])).toEqual([['"/plans_v2"', "ticketing.py::Ticketing.__init__"]]);
   });
 
   test("a changed unit with service calls that no entry point reaches is listed under No known entry point", async () => {
-    const config = lines("services:", "  - name: Billing", "    wrappers: [http_get]");
+    const config = lines("services:", "  - name: Ticketing", "    wrappers: [http_get]");
     const sync = (path: string) => lines("def sync(http):", `    return http.http_get("/${path}")`);
     const { dir } = await makeRepo([{ ".diffsense.yml": config, "sync.py": sync("a") }, { "sync.py": sync("b") }]);
     const report = await buildReport({ repoDir: dir });
     expect(report.services).toMatchObject([
-      { entry_point: "No known entry point", service: "Billing", before: [{ path: '"/a"', unit: "sync.py::sync" }], after: [{ path: '"/b"' }] },
+      { entry_point: "No known entry point", service: "Ticketing", before: [{ path: '"/a"', unit: "sync.py::sync" }], after: [{ path: '"/b"' }] },
     ]);
   });
 
   test("a changed query in one unit is one changed data use, and signature and route changes are contracts", async () => {
-    const models = lines("class Order(Base):", '    __tablename__ = "orders"');
+    const models = lines("class Ticket(Base):", '    __tablename__ = "tickets"');
     const repo = (column: string, params: string) =>
       lines(
         "from fastapi import APIRouter",
         "from sqlalchemy import select",
-        "from models import Order",
+        "from models import Ticket",
         "router = APIRouter()",
-        `@router.get("/orders/${params === "conn" ? "all" : "recent"}")`,
-        `async def orders(${params}):`,
-        `    return await conn.execute(select([Order.${column}]).where(Order.id == 1))`,
+        `@router.get("/tickets/${params === "conn" ? "all" : "recent"}")`,
+        `async def tickets(${params}):`,
+        `    return await conn.execute(select([Ticket.${column}]).where(Ticket.id == 1))`,
       );
-    const { dir } = await makeRepo([{ "models.py": models, "api.py": repo("id", "conn") }, { "api.py": repo("shipped_at", "conn, since") }]);
+    const { dir } = await makeRepo([{ "models.py": models, "api.py": repo("id", "conn") }, { "api.py": repo("issued_at", "conn, since") }]);
     const report = await buildReport({ repoDir: dir });
     expect(report.data).toEqual([
       {
-        table: "orders",
+        table: "tickets",
         structure: [],
         use: [
           {
             op: "select",
-            columns: ["shipped_at"],
-            condition: ["Order.id == 1"],
-            before: { columns: ["id"], condition: ["Order.id == 1"] },
-            unit: "api.py::orders",
+            columns: ["issued_at"],
+            condition: ["Ticket.id == 1"],
+            before: { columns: ["id"], condition: ["Ticket.id == 1"] },
+            unit: "api.py::tickets",
             file: "api.py",
             line: 7,
             change: "changed",
@@ -403,8 +403,8 @@ describe("views across versions", () => {
       },
     ]);
     expect(report.contracts.map((c) => [c.kind, c.before, c.after])).toEqual([
-      ["route", null, "GET /orders/recent"],
-      ["route", "GET /orders/all", null],
+      ["route", null, "GET /tickets/recent"],
+      ["route", "GET /tickets/all", null],
       ["signature", "(conn)", "(conn, since)"],
     ]);
   });
@@ -433,7 +433,7 @@ describe("unreadable files, failing extractors, and calls through unchanged wrap
   });
 
   test("a skipped file adds no service change although an entry point reaches it", async () => {
-    const config = lines("services:", "  - name: Billing", "    wrappers: [http_get]");
+    const config = lines("services:", "  - name: Ticketing", "    wrappers: [http_get]");
     const helper = lines("def fetch(http):", '    return http.http_get("/plans")');
     const job = lines("from helper import fetch", "", "", "def run(http):", "    return fetch(http)", "", 'if __name__ == "__main__":', "    run(None)");
     const { dir } = await makeRepo([
@@ -489,8 +489,8 @@ describe("unreadable files, failing extractors, and calls through unchanged wrap
         "        async with httpx.AsyncClient(timeout=30) as client:",
         "            return await client.get(url=url)",
         "",
-        "    async def track(self, order_number):",
-        '        status_url = f"{self.base_url}/shipments/{order_number}"',
+        "    async def track(self, ticket_number):",
+        '        status_url = f"{self.base_url}/seats/{ticket_number}"',
         "        response = await self.http_get(url=status_url)",
         ...extra,
         "        return response",
@@ -512,7 +512,7 @@ describe("unreadable files, failing extractors, and calls through unchanged wrap
       {
         "api.py": client([
           "        if response.status_code == 404:",
-          '            label_url = f"{self.base_url}/labels/{order_number}"',
+          '            label_url = f"{self.base_url}/labels/{ticket_number}"',
           "            response = await self.http_get(url=label_url)",
         ]),
       },
@@ -526,13 +526,13 @@ describe("unreadable files, failing extractors, and calls through unchanged wrap
         file: "api.py",
         line: 17,
         call: "self.http_get",
-        args: [{ text: "url=label_url", expanded: 'url=f"{self.base_url}/labels/{order_number}"' }],
+        args: [{ text: "url=label_url", expanded: 'url=f"{self.base_url}/labels/{ticket_number}"' }],
         guards: ["if response.status_code == 404"],
         target: "api.py::Api.http_get",
         entry_points: ["GET /tracking"],
         reaches: [
           {
-            service: "unknown", method: "GET", path: 'f"{self.base_url}/labels/{order_number}"', path_as_written: "url",
+            service: "unknown", method: "GET", path: 'f"{self.base_url}/labels/{ticket_number}"', path_as_written: "url",
             unit: "api.py::Api.http_get", file: "api.py", line: 10, hops: 1, certainty: "confirmed",
           },
         ],

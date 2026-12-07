@@ -89,25 +89,25 @@ describe("call edges", () => {
 
 describe("service routes and data before/after", () => {
   const route = {
-    change: "new" as const, unit: "routes.py::start_checkout", file: "routes.py", line: 9, call: "self.http_post",
+    change: "new" as const, unit: "routes.py::start_booking", file: "routes.py", line: 9, call: "self.http_post",
     args: [{ text: "path", expanded: "'/charges/void'" }, { text: "json", expanded: null }],
-    guards: ["except PaymentDeclined"], target: "client.py::PaymentsGateway.http_post", entry_points: ["POST /orders"],
+    guards: ["except PaymentDeclined"], target: "client.py::PaymentsGateway.http_post", entry_points: ["POST /tickets"],
     reaches: [{ service: "PaymentsGateway", method: "POST", path: "/charges/void", unit: "client.py::PaymentsGateway.http_post", file: "client.py", line: 4, hops: 1, certainty: "confirmed" as const }],
     truncated: false,
     certainty: "confirmed" as const, certainty_source: "engine" as const,
   };
   const used = {
-    table: "orders", structure: [],
+    table: "tickets", structure: [],
     use: [{ op: "select" as const, columns: ["b"], condition: ["y = 1"], unit: "u", file: "f", line: 1, change: "changed" as const, before: { columns: ["a"], condition: ["x = 1"] } }],
   };
 
   test("text lists routes under 'Through helper functions' with every part", () => {
     const out = text(emptyReport({ service_routes: [route], data: [used] }));
-    const line = out.split("\n").find((l) => l.includes("routes.py::start_checkout") && l.includes("(confirmed)"))!;
+    const line = out.split("\n").find((l) => l.includes("routes.py::start_booking") && l.includes("(confirmed)"))!;
     expect(out).toContain("Through helper functions (1)");
     expect(line).toContain("self.http_post(path [expanded: '/charges/void'], json)");
     expect(line).toContain("when: except PaymentDeclined");
-    expect(line).toContain("entry points: POST /orders");
+    expect(line).toContain("entry points: POST /tickets");
     expect(line).toContain("reaches: POST /charges/void");
     expect(out.indexOf("Through helper functions")).toBeGreaterThan(out.indexOf("Outside services"));
     expect(out.indexOf("Through helper functions")).toBeLessThan(out.indexOf("Data ("));

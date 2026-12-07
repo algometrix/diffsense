@@ -157,8 +157,8 @@ describe("extractCallFacts", () => {
   });
 
   test("keyword arguments keep their names", () => {
-    const facts = factsOf("def f(conn):\n    make(conn, shipped_at=None)\n");
-    expect(callNamed(facts, "make").args).toEqual(["conn", "shipped_at=None"]);
+    const facts = factsOf("def f(conn):\n    make(conn, issued_at=None)\n");
+    expect(callNamed(facts, "make").args).toEqual(["conn", "issued_at=None"]);
   });
 
   test("raises lists exception class names, catches lists caught class names", () => {
@@ -192,8 +192,8 @@ describe("extractCallFacts", () => {
   });
 
   test("signature text includes annotations, defaults and return type", () => {
-    const facts = factsOf("class R:\n    def save(self, conn, invoice_id: str, notes: dict = None) -> None:\n        pass\n", "R.save");
-    expect(facts.signature).toBe("(self, conn, invoice_id: str, notes: dict = None) -> None");
+    const facts = factsOf("class R:\n    def save(self, conn, receipt_id: str, notes: dict = None) -> None:\n        pass\n", "R.save");
+    expect(facts.signature).toBe("(self, conn, receipt_id: str, notes: dict = None) -> None");
     expect(factsOf("def f(a,\n      b=1):\n    pass\n").signature).toBe("(a, b=1)");
     expect(factsOf("def f(\n    a,\n    b\n):\n    pass\n").signature).toBe("(a, b)");
     expect(factsOf("def f(\n    a,\n    b,\n):\n    pass\n").signature).toBe("(a, b)");
@@ -203,7 +203,7 @@ describe("extractCallFacts", () => {
     const file = extractFileFacts(
       parsed(
         [
-          "from app.models import Order as V, Plain",
+          "from app.models import Ticket as V, Plain",
           "import os.path",
           "import json as j",
           "DEFAULT = make(1)",
@@ -217,7 +217,7 @@ describe("extractCallFacts", () => {
     );
     expect(file.file).toBe("m.py");
     expect(file.imports).toEqual([
-      { local: "V", module: "app.models", name: "Order" },
+      { local: "V", module: "app.models", name: "Ticket" },
       { local: "Plain", module: "app.models", name: "Plain" },
       { local: "os.path", module: "os.path", name: null },
       { local: "j", module: "json", name: null },
@@ -297,7 +297,7 @@ describe("plain facts for call resolution", () => {
       parsed(
         [
           "class Service(Base):",
-          "    repo: InvoiceRepo",
+          "    repo: ReceiptRepo",
           "    def __init__(self, client: Client, cache, log):",
           "        self.client = client",
           "        self.cache = cache",
@@ -318,7 +318,7 @@ describe("plain facts for call resolution", () => {
     );
     expect(file.classes.map((c) => c.qualifiedName)).toEqual(["Service", "Service.Inner", "outer.Local"]);
     const service = file.classes[0]!;
-    expect(service.attributeTypes).toEqual({ repo: "InvoiceRepo", typed: "Other" });
+    expect(service.attributeTypes).toEqual({ repo: "ReceiptRepo", typed: "Other" });
     // log is assigned again outside __init__; made is built, not copied from a parameter
     expect(service.initParams).toEqual({ client: "client", cache: "cache", typed: "cache" });
   });

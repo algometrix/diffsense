@@ -726,7 +726,7 @@ export function resolveCall(call: CallFact, caller: Unit, index: SymbolIndex): R
 /**
  * Name matches kept only when something besides the name speaks for them: the two files can be part of one program,
  * a method that containers and strings also have is called on something named like its class (`self.repo.update()`
- * and InvoiceRepo), and code that is no test never reaches test code. No match left is unresolved.
+ * and ReceiptRepo), and code that is no test never reaches test code. No match left is unresolved.
  */
 function withReason(resolutions: Resolution[], call: CallFact, caller: Unit, index: SymbolIndex): Resolution[] {
   const fromTest = index.isTestFile(caller.file);
@@ -745,7 +745,7 @@ function withReason(resolutions: Resolution[], call: CallFact, caller: Unit, ind
   return resolutions.length === 0 ? [] : resolutions.some((r) => r.byName) ? NO_NAME_MATCH : UNRESOLVED;
 }
 
-/** `repo`, `_repo` or `self.repo` and a method of InvoiceRepo: the class name ends with the receiver's last name. */
+/** `repo`, `_repo` or `self.repo` and a method of ReceiptRepo: the class name ends with the receiver's last name. */
 function isNamedLikeOwner(receiver: string, method: string, index: SymbolIndex): boolean {
   const last = LAST_NAME.exec(receiver)?.[1]?.replace(/_/g, "").toLowerCase() ?? "";
   const owner = index.unit(method)!.qualifiedName.split(".").at(-2)?.replace(/_/g, "").toLowerCase() ?? "";

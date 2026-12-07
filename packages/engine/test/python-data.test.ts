@@ -12,12 +12,12 @@ afterEach(() => {
   trees.splice(0).forEach(disposeTree);
 });
 
-const TABLES = ["class Order(Base):", '    __tablename__ = "orders"', ""].join("\n");
+const TABLES = ["class Ticket(Base):", '    __tablename__ = "tickets"', ""].join("\n");
 const REPO_HEAD = [
   "from sqlalchemy import select, insert, update, delete",
-  "from tables import Order",
+  "from tables import Ticket",
   "class Repo(BaseRepository):",
-  "    table = Order",
+  "    table = Ticket",
 ];
 
 /** Data facts of unit `Repo.run` (or another name) in repo.py, with the models of tables.py known. */
@@ -46,16 +46,16 @@ describe("extractMigrations", () => {
     const facts = migrationsOf(
       [
         "def upgrade():",
-        '    op.add_column("orders", sa.Column("shipped_at", sa.DateTime(), nullable=True))',
-        '    op.create_index("ix_orders_shipped_at", "orders", ["shipped_at"], postgresql_where=sa.text("shipped_at IS NOT NULL"))',
+        '    op.add_column("tickets", sa.Column("issued_at", sa.DateTime(), nullable=True))',
+        '    op.create_index("ix_tickets_issued_at", "tickets", ["issued_at"], postgresql_where=sa.text("issued_at IS NOT NULL"))',
         "def downgrade():",
-        '    op.drop_column("orders", "shipped_at")',
+        '    op.drop_column("tickets", "issued_at")',
         "",
       ].join("\n"),
     );
     expect(facts).toEqual([
-      { table: "orders", op: "add_column", column: "shipped_at", index: null, nullable: true, detail: null, line: 2 },
-      { table: "orders", op: "create_index", column: null, index: "ix_orders_shipped_at", nullable: null, detail: "[shipped_at] where shipped_at IS NOT NULL", line: 3 },
+      { table: "tickets", op: "add_column", column: "issued_at", index: null, nullable: true, detail: null, line: 2 },
+      { table: "tickets", op: "create_index", column: null, index: "ix_tickets_issued_at", nullable: null, detail: "[issued_at] where issued_at IS NOT NULL", line: 3 },
     ]);
   });
 
@@ -104,7 +104,7 @@ describe("buildModelIndex", () => {
     const tree = parse(parser, TABLES + "class Plain:\n    x = 1\n");
     trees.push(tree);
     const models = buildModelIndex([extractFileFacts(tree, "t.py")]);
-    expect(models.tableOf("t.py", "Order", [])).toEqual({ kind: "table", table: "orders" });
+    expect(models.tableOf("t.py", "Ticket", [])).toEqual({ kind: "table", table: "tickets" });
     expect(models.tableOf("t.py", "Plain", [])).toBeNull();
   });
 });
@@ -113,15 +113,15 @@ describe("extractDataOps", () => {
   test("update through self.table resolves the table name and lists columns and conditions", () => {
     const { dataOps, unrecognised } = dataOf(
       repo(
-        "query = update(self.table).where(self.table.user_id == user_id, self.table.status == status).values(shipped_at=None)",
+        "query = update(self.table).where(self.table.user_id == user_id, self.table.status == status).values(issued_at=None)",
         "await conn.execute(query)",
       ),
     );
     expect(dataOps).toEqual([
       {
-        table: "orders",
+        table: "tickets",
         op: "update",
-        columns: ["shipped_at"],
+        columns: ["issued_at"],
         condition: ["self.table.user_id == user_id", "self.table.status == status"],
         line: 6,
       },
@@ -143,7 +143,7 @@ describe("extractDataOps", () => {
     );
     expect(dataOps).toMatchObject([
       {
-        table: "orders",
+        table: "tickets",
         op: "select",
         columns: ["user_id", "updated_at"],
         condition: ["self.table.status == 'ok'", "order by self.table.updated_at.desc()", "limit POOL"],
@@ -159,15 +159,15 @@ describe("extractDataOps", () => {
   });
 
   test("insert lists the value columns", () => {
-    const { dataOps } = dataOf(repo("await conn.execute(insert(Order).values(user_id=user_id, status=status))"));
-    expect(dataOps).toMatchObject([{ table: "orders", op: "insert", columns: ["user_id", "status"], condition: [] }]);
+    const { dataOps } = dataOf(repo("await conn.execute(insert(Ticket).values(user_id=user_id, status=status))"));
+    expect(dataOps).toMatchObject([{ table: "tickets", op: "insert", columns: ["user_id", "status"], condition: [] }]);
   });
 
   test("delete and a whole-table select", () => {
     const { dataOps } = dataOf(repo("await conn.execute(delete(self.table).where(self.table.id == 1))", "rows = select(self.table)"));
     expect(dataOps).toMatchObject([
-      { table: "orders", op: "delete", columns: [], condition: ["self.table.id == 1"] },
-      { table: "orders", op: "select", columns: ["*"], condition: [] },
+      { table: "tickets", op: "delete", columns: [], condition: ["self.table.id == 1"] },
+      { table: "tickets", op: "select", columns: ["*"], condition: [] },
     ]);
   });
 
@@ -178,17 +178,17 @@ describe("extractDataOps", () => {
 
   test("string SQL passed to execute is read", () => {
     const { dataOps } = dataOf(
-      repo('await conn.execute("SELECT id FROM orders WHERE id = %s FOR UPDATE", (n,))', 'await conn.execute("update orders set a = 1")'),
+      repo('await conn.execute("SELECT id FROM tickets WHERE id = %s FOR UPDATE", (n,))', 'await conn.execute("update tickets set a = 1")'),
     );
     expect(dataOps).toMatchObject([
-      { table: "orders", op: "select", columns: ["id"], line: 6 },
-      { table: "orders", op: "update" },
+      { table: "tickets", op: "select", columns: ["id"], line: 6 },
+      { table: "tickets", op: "update" },
     ]);
   });
 
   test("SQL held in a module constant, a local or text() is read", () => {
     const source = [
-      'LOCK_SQL = "SELECT id FROM orders WHERE id = %s FOR UPDATE"',
+      'LOCK_SQL = "SELECT id FROM tickets WHERE id = %s FOR UPDATE"',
       "def run(conn, n):",
       "    conn.execute(LOCK_SQL, (n,))",
       '    sql = "DELETE FROM old_rows WHERE id = 1"',
@@ -197,7 +197,7 @@ describe("extractDataOps", () => {
       "",
     ].join("\n");
     expect(dataOf(source, "run").dataOps).toMatchObject([
-      { table: "orders", op: "select", line: 3 },
+      { table: "tickets", op: "select", line: 3 },
       { table: "old_rows", op: "delete", line: 5 },
       { table: "log", op: "insert", line: 6 },
     ]);
@@ -231,13 +231,13 @@ describe("extractDataOps", () => {
     const { dataOps, unrecognised } = dataOf(
       repo(
         "await conn.execute(self.table.update().where(self.table.id == 1).values(a=2))",
-        "rows = session.query(Order).filter(Order.a == 1).all()",
-        "Invoice.objects.filter(a=1).update(b=2)",
+        "rows = session.query(Ticket).filter(Ticket.a == 1).all()",
+        "Receipt.objects.filter(a=1).update(b=2)",
       ),
     );
     expect(dataOps).toEqual([]);
     expect(unrecognised.map((u) => [u.line, u.reason])).toEqual([[6, "query"], [7, "query"], [8, "query"]]);
-    expect(unrecognised[2].text).toBe("Invoice.objects.filter(a=1).update(b=2)");
+    expect(unrecognised[2].text).toBe("Receipt.objects.filter(a=1).update(b=2)");
   });
 
   test("a long unrecognised chain is cut to 120 characters", () => {
@@ -279,21 +279,21 @@ describe("more migration and query forms", () => {
     const facts = migrationsOf(
       [
         "def upgrade():",
-        '    op.create_foreign_key("fk_x", "orders", "users", ["u"], ["id"])',
-        '    op.drop_constraint("fk_y", "orders", type_="foreignkey")',
-        '    op.create_unique_constraint("uq_z", "orders", ["a"])',
-        '    op.create_check_constraint("ck", "orders", "a > 0")',
-        '    op.create_primary_key("pk", "orders", ["id"])',
+        '    op.create_foreign_key("fk_x", "tickets", "users", ["u"], ["id"])',
+        '    op.drop_constraint("fk_y", "tickets", type_="foreignkey")',
+        '    op.create_unique_constraint("uq_z", "tickets", ["a"])',
+        '    op.create_check_constraint("ck", "tickets", "a > 0")',
+        '    op.create_primary_key("pk", "tickets", ["id"])',
         '    op.bulk_insert(tbl, [{"a": 1}])',
         "",
       ].join("\n"),
     );
     expect(facts.map((f) => [f.op, f.table, f.detail])).toEqual([
-      ["create_foreign_key", "orders", '"fk_x", "orders", "users", ["u"], ["id"]'],
-      ["drop_constraint", "orders", '"fk_y", "orders", type_="foreignkey"'],
-      ["create_unique_constraint", "orders", '"uq_z", "orders", ["a"]'],
-      ["create_check_constraint", "orders", '"ck", "orders", "a > 0"'],
-      ["create_primary_key", "orders", '"pk", "orders", ["id"]'],
+      ["create_foreign_key", "tickets", '"fk_x", "tickets", "users", ["u"], ["id"]'],
+      ["drop_constraint", "tickets", '"fk_y", "tickets", type_="foreignkey"'],
+      ["create_unique_constraint", "tickets", '"uq_z", "tickets", ["a"]'],
+      ["create_check_constraint", "tickets", '"ck", "tickets", "a > 0"'],
+      ["create_primary_key", "tickets", '"pk", "tickets", ["id"]'],
       ["bulk_insert", "unknown", 'tbl, [{"a": 1}]'],
     ]);
   });
@@ -328,15 +328,15 @@ describe("more migration and query forms", () => {
         "q = update(self.table).values(x=1)",
         "for i in ids:",
         "    q = q.where(self.table.id == i)",
-        "q2 = select(Order).where(Order.id == 1)",
+        "q2 = select(Ticket).where(Ticket.id == 1)",
         "if status:",
-        "    q2 = q2.where(Order.x == 2).limit(3)",
+        "    q2 = q2.where(Ticket.x == 2).limit(3)",
         "await conn.execute(q)",
       ),
     );
     expect(dataOps).toMatchObject([
       { op: "update", columns: ["x"], condition: ["[for i in ids] self.table.id == i"] },
-      { op: "select", condition: ["Order.id == 1", "[if status] Order.x == 2", "[if status] limit 3"] },
+      { op: "select", condition: ["Ticket.id == 1", "[if status] Ticket.x == 2", "[if status] limit 3"] },
     ]);
   });
 
@@ -352,8 +352,8 @@ describe("more migration and query forms", () => {
   });
 
   test("fetch and scalar read string SQL; without SQL they produce nothing", () => {
-    const { dataOps } = dataOf(repo('rows = await conn.fetch("SELECT a FROM orders")', "x = resp.fetch()", 'y = cache.scalar("name")'));
-    expect(dataOps).toMatchObject([{ op: "select", table: "orders", line: 6 }]);
+    const { dataOps } = dataOf(repo('rows = await conn.fetch("SELECT a FROM tickets")', "x = resp.fetch()", 'y = cache.scalar("name")'));
+    expect(dataOps).toMatchObject([{ op: "select", table: "tickets", line: 6 }]);
     expect(dataOps).toHaveLength(1);
   });
 
@@ -377,16 +377,16 @@ describe("rebinds attach to the right query", () => {
   test("a fresh assignment of the same name starts a new query", () => {
     const { dataOps } = dataOf(
       repo(
-        "q = select(Order).where(Order.id == 1)",
+        "q = select(Ticket).where(Ticket.id == 1)",
         "await conn.execute(q)",
-        "q = update(Order).values(y=2)",
-        "q = q.where(Order.z == 3)",
+        "q = update(Ticket).values(y=2)",
+        "q = q.where(Ticket.z == 3)",
         "await conn.execute(q)",
       ),
     );
     expect(dataOps).toMatchObject([
-      { op: "select", condition: ["Order.id == 1"] },
-      { op: "update", condition: ["Order.z == 3"] },
+      { op: "select", condition: ["Ticket.id == 1"] },
+      { op: "update", condition: ["Ticket.z == 3"] },
     ]);
   });
 
@@ -394,21 +394,21 @@ describe("rebinds attach to the right query", () => {
     const { dataOps } = dataOf(
       repo(
         "if status:",
-        "    q = select(Order).where(Order.a == 1)",
+        "    q = select(Ticket).where(Ticket.a == 1)",
         "else:",
-        "    q = select(Order).where(Order.b == 2)",
+        "    q = select(Ticket).where(Ticket.b == 2)",
         "q = q.limit(5)",
       ),
     );
     expect(dataOps.map((o) => o.condition)).toEqual([
-      ["Order.a == 1", "limit 5"],
-      ["Order.b == 2", "limit 5"],
+      ["Ticket.a == 1", "limit 5"],
+      ["Ticket.b == 2", "limit 5"],
     ]);
   });
 
   test("a rebind before the first fresh assignment attaches to nothing", () => {
-    const { dataOps } = dataOf(repo("q = q.where(Order.z == 3)", "q = select(Order).where(Order.id == 1)"));
-    expect(dataOps).toMatchObject([{ condition: ["Order.id == 1"] }]);
+    const { dataOps } = dataOf(repo("q = q.where(Ticket.z == 3)", "q = select(Ticket).where(Ticket.id == 1)"));
+    expect(dataOps).toMatchObject([{ condition: ["Ticket.id == 1"] }]);
   });
 
   test("columns added by a guarded rebind carry the guard", () => {
@@ -421,11 +421,11 @@ describe("names held in constants", () => {
   test("a migration argument naming a module-level string constant reads as the string", () => {
     const facts = migrationsOf(
       [
-        'INDEX_NAME = "ix_orders_shipped_at"',
+        'INDEX_NAME = "ix_tickets_issued_at"',
         "OTHER = make_name()",
         "def upgrade():",
-        '    op.create_index(INDEX_NAME, "orders", ["shipped_at"])',
-        '    op.drop_index(OTHER, table_name="orders")',
+        '    op.create_index(INDEX_NAME, "tickets", ["issued_at"])',
+        '    op.drop_index(OTHER, table_name="tickets")',
         "    LOCAL = 'shadow'",
         "def downgrade():",
         "    pass",
@@ -433,7 +433,7 @@ describe("names held in constants", () => {
       ].join("\n"),
     );
     expect(facts.map((f) => [f.op, f.index])).toEqual([
-      ["create_index", "ix_orders_shipped_at"],
+      ["create_index", "ix_tickets_issued_at"],
       ["drop_index", "OTHER"],
     ]);
   });

@@ -393,7 +393,7 @@ export function buildTree(report: Report): TreeNode[] {
 
 const MODULE_SUFFIX = "::<module>";
 
-/** True for the id of a file's top-level code (`orders.py::<module>`), which is no function. */
+/** True for the id of a file's top-level code (`tickets.py::<module>`), which is no function. */
 export const isModuleLevel = (unitId: string): boolean => unitId.endsWith(MODULE_SUFFIX);
 
 /**
@@ -455,7 +455,7 @@ export const CALL_ICONS = {
   unchanged: tinted("call-outgoing"),
 } as const;
 
-/** `app/x.py::Order.save` as `Order.save`; a call with no known target as it is written. */
+/** `app/x.py::Ticket.save` as `Ticket.save`; a call with no known target as it is written. */
 export function plainName(id: string): string {
   if (id.startsWith(UNRESOLVED_PREFIX)) return id.slice(UNRESOLVED_PREFIX.length);
   const at = id.indexOf("::");
@@ -558,14 +558,14 @@ interface CallerContext {
   added: Set<string>;
 }
 
-/** `Order.save` as `save`: the side bar is narrow, so the function comes first and its class after the place. */
+/** `Ticket.save` as `save`: the side bar is narrow, so the function comes first and its class after the place. */
 export function callerName(id: string): { name: string; owner: string } {
   const full = plainName(id);
   const dot = full.lastIndexOf(".");
   return { name: full.slice(dot + 1), owner: full.slice(0, Math.max(0, dot)) };
 }
 
-/** What starts a function from outside, in words: "GET /orders" is an API request. */
+/** What starts a function from outside, in words: "GET /tickets" is an API request. */
 export function startOf(label: string): { kind: "API request" | "Background job" | "Command" | "Entry point"; text: string } {
   if (/^[A-Z]+ \//.test(label)) return { kind: "API request", text: label };
   const named = /^(job|command) (.+)$/.exec(label);

@@ -71,7 +71,7 @@ describe("certainty on service calls and routes", () => {
 describe("a model class name used in two files", () => {
   const model = (table: string): string =>
     lines("from sqlalchemy.orm import declarative_base", "Base = declarative_base()", "class Record(Base):", `    __tablename__ = "${table}"`);
-  const files = { "a/models.py": model("invoices"), "b/models.py": model("audit_log") };
+  const files = { "a/models.py": model("receipts"), "b/models.py": model("audit_log") };
 
   test("the table comes from the class the file imports", async () => {
     const use = (body: string): string =>
@@ -80,7 +80,7 @@ describe("a model class name used in two files", () => {
       { ...files, "a/repo.py": use("    return 0") },
       { "a/repo.py": use("    await conn.execute(delete(Record).where(Record.id == i))") },
     );
-    expect(r.data.map((d) => d.table)).toEqual(["invoices"]);
+    expect(r.data.map((d) => d.table)).toEqual(["receipts"]);
   });
 
   test("a name that resolves to no import is unknown, with the candidates in the detail", async () => {
@@ -90,7 +90,7 @@ describe("a model class name used in two files", () => {
       { "c/repo.py": use("    await conn.execute(delete(Record).where(Record.id == i))") },
     );
     expect(r.data.map((d) => d.table)).toEqual(["unknown"]);
-    expect(r.data[0]!.use[0]!.detail).toBe("table is one of: a/models.py::Record (invoices), b/models.py::Record (audit_log)");
+    expect(r.data[0]!.use[0]!.detail).toBe("table is one of: a/models.py::Record (receipts), b/models.py::Record (audit_log)");
   });
 });
 
@@ -193,10 +193,10 @@ describe("service routes", () => {
     const caller = (body: string): string => lines("from c import Client", "def f(c: Client):", body);
     const r = await report(
       { "c.py": client, "m.py": caller("    return 0") },
-      { "m.py": caller("    c.send(body=1, url='/orders')") },
+      { "m.py": caller("    c.send(body=1, url='/tickets')") },
     );
     const [reach] = r.service_routes[0]!.reaches;
-    expect([reach!.path, reach!.path_as_written]).toEqual(["'/orders'", "url"]);
+    expect([reach!.path, reach!.path_as_written]).toEqual(["'/tickets'", "url"]);
   });
 });
 

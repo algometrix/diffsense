@@ -172,9 +172,9 @@ describe("registered routes", () => {
 
   test("a router prefix and a path read from a table key meet at one slash", () => {
     const found = routes({
-      "r.py": 'from fastapi import APIRouter\nPATHS = {"create": "create"}\nrouter = APIRouter(prefix="/orders")\n@router.post(PATHS["create"])\ndef create(): ...\n',
+      "r.py": 'from fastapi import APIRouter\nPATHS = {"create": "create"}\nrouter = APIRouter(prefix="/tickets")\n@router.post(PATHS["create"])\ndef create(): ...\n',
     });
-    expect(found.routes).toEqual(["POST /orders/create"]);
+    expect(found.routes).toEqual(["POST /tickets/create"]);
   });
 
   test("an include prefix that ends in a slash does not double it", () => {

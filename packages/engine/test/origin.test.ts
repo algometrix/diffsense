@@ -16,93 +16,93 @@ function unitOf(r: Report, status: ReportUnit["status"], id: string): ReportUnit
   return unit;
 }
 
-const CHECKOUT_BEFORE = lines(
-  "def checkout(order):",
+const BOOKING_BEFORE = lines(
+  "def booking(ticket):",
   "    subtotal = 0",
-  "    for item in order.items:",
+  "    for item in ticket.items:",
   "        subtotal += item.price",
   "    tax = subtotal * 0.2",
   "    total = subtotal + tax",
-  "    return save_invoice(order, total)",
+  "    return save_receipt(ticket, total)",
 );
 
 describe("extracted into a new function", () => {
   test("a new helper whose statements left its caller is marked extracted-from that caller", async () => {
     const after = lines(
-      "def checkout(order):",
-      "    total = invoice_total(order)",
-      "    return save_invoice(order, total)",
+      "def booking(ticket):",
+      "    total = receipt_total(ticket)",
+      "    return save_receipt(ticket, total)",
       "",
-      "def invoice_total(invoice):",
+      "def receipt_total(receipt):",
       "    amount = 0",
-      "    for line in invoice.items:",
+      "    for line in receipt.items:",
       "        amount += line.price",
       "    tax = amount * 0.2",
       "    total = amount + tax",
       "    return total",
     );
-    const r = await report({ "orders.py": CHECKOUT_BEFORE }, { "orders.py": after });
-    const helper = unitOf(r, "added", "orders.py::invoice_total");
-    expect(helper.origin).toEqual({ kind: "extracted-from", unit: "orders.py::checkout", similarity: 0.8 });
+    const r = await report({ "tickets.py": BOOKING_BEFORE }, { "tickets.py": after });
+    const helper = unitOf(r, "added", "tickets.py::receipt_total");
+    expect(helper.origin).toEqual({ kind: "extracted-from", unit: "tickets.py::booking", similarity: 0.8 });
     expect(helper.details).toContain(
-      "extracted from orders.py::checkout (base lines 1-7), 80% of the statements match; likely no behaviour change",
+      "extracted from tickets.py::booking (base lines 1-7), 80% of the statements match; likely no behaviour change",
     );
-    expect(unitOf(r, "changed", "orders.py::checkout").origin).toBeUndefined();
+    expect(unitOf(r, "changed", "tickets.py::booking").origin).toBeUndefined();
   });
 
   test("a new helper with logic of its own is not marked", async () => {
     const after = lines(
-      "def checkout(order):",
-      "    total = invoice_total(order)",
-      "    return save_invoice(order, total)",
+      "def booking(ticket):",
+      "    total = receipt_total(ticket)",
+      "    return save_receipt(ticket, total)",
       "",
-      "def invoice_total(invoice):",
-      "    amount = sum(line.price for line in invoice.items)",
-      "    discount = apply_discount(invoice.user, amount)",
+      "def receipt_total(receipt):",
+      "    amount = sum(line.price for line in receipt.items)",
+      "    discount = apply_discount(receipt.user, amount)",
       "    return amount - discount",
     );
-    const r = await report({ "orders.py": CHECKOUT_BEFORE }, { "orders.py": after });
-    expect(unitOf(r, "added", "orders.py::invoice_total").origin).toBeUndefined();
+    const r = await report({ "tickets.py": BOOKING_BEFORE }, { "tickets.py": after });
+    expect(unitOf(r, "added", "tickets.py::receipt_total").origin).toBeUndefined();
   });
 
   test("a helper with the caller's statements but no new call from it is not marked extracted", async () => {
     const after = lines(
-      "def checkout(order):",
-      "    return save_invoice(order, 0)",
+      "def booking(ticket):",
+      "    return save_receipt(ticket, 0)",
       "",
-      "def invoice_total(invoice):",
+      "def receipt_total(receipt):",
       "    amount = 0",
-      "    for line in invoice.items:",
+      "    for line in receipt.items:",
       "        amount += line.price",
       "    tax = amount * 0.2",
       "    total = amount + tax",
       "    return total",
     );
-    const r = await report({ "orders.py": CHECKOUT_BEFORE }, { "orders.py": after });
-    expect(unitOf(r, "added", "orders.py::invoice_total").origin).toBeUndefined();
+    const r = await report({ "tickets.py": BOOKING_BEFORE }, { "tickets.py": after });
+    expect(unitOf(r, "added", "tickets.py::receipt_total").origin).toBeUndefined();
   });
 });
 
 describe("inlined into its caller", () => {
   test("a removed helper whose statements now sit in a caller that stopped calling it is marked inlined-into", async () => {
     const before = lines(
-      "def checkout(order):",
-      "    total = invoice_total(order)",
-      "    return save_invoice(order, total)",
+      "def booking(ticket):",
+      "    total = receipt_total(ticket)",
+      "    return save_receipt(ticket, total)",
       "",
-      "def invoice_total(invoice):",
+      "def receipt_total(receipt):",
       "    amount = 0",
-      "    for line in invoice.items:",
+      "    for line in receipt.items:",
       "        amount += line.price",
       "    tax = amount * 0.2",
       "    total = amount + tax",
       "    return total",
     );
-    const r = await report({ "orders.py": before }, { "orders.py": CHECKOUT_BEFORE });
-    const helper = unitOf(r, "removed", "orders.py::invoice_total");
-    expect(helper.origin).toEqual({ kind: "inlined-into", unit: "orders.py::checkout", similarity: 0.8 });
+    const r = await report({ "tickets.py": before }, { "tickets.py": BOOKING_BEFORE });
+    const helper = unitOf(r, "removed", "tickets.py::receipt_total");
+    expect(helper.origin).toEqual({ kind: "inlined-into", unit: "tickets.py::booking", similarity: 0.8 });
     expect(helper.details).toContain(
-      "inlined into orders.py::checkout (head lines 1-7), 80% of the statements match; likely no behaviour change",
+      "inlined into tickets.py::booking (head lines 1-7), 80% of the statements match; likely no behaviour change",
     );
   });
 });

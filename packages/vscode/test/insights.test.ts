@@ -13,24 +13,24 @@ const report = (units: ReportUnit[], callers: CallPlace[] = [], extra: Partial<R
   schema: 1, repo: "r", base: "a".repeat(40), head: "b".repeat(40), base_source: null, language: ["python"],
   units, call_edges: [], services: [], service_routes: [], data: [], contracts: [], callers, field_traces: [], tour: [], unrecognised: [], ...extra,
 });
-const POST_ORDERS = { entry_points: ["POST /orders"] };
-const JOB_INVOICES = { entry_points: ["job invoices"] };
+const POST_TICKETS = { entry_points: ["POST /tickets"] };
+const JOB_RECEIPTS = { entry_points: ["job receipts"] };
 
 describe("stories", () => {
   test("groups changes by the entry point that reaches them, and shares a helper both reach", () => {
     const r = report(
-      [unit("orders.py::create"), unit("invoices.py::bill"), unit("shared.py::total")],
+      [unit("tickets.py::create"), unit("receipts.py::bill"), unit("totals.py::total")],
       [
-        place("orders.py::create", "shared.py::total", POST_ORDERS),
-        place("invoices.py::bill", "shared.py::total", JOB_INVOICES),
-        place("api.py::post_orders", "orders.py::create", POST_ORDERS),
-        place("jobs.py::run_invoices", "invoices.py::bill", JOB_INVOICES),
+        place("tickets.py::create", "totals.py::total", POST_TICKETS),
+        place("receipts.py::bill", "totals.py::total", JOB_RECEIPTS),
+        place("api.py::post_tickets", "tickets.py::create", POST_TICKETS),
+        place("jobs.py::run_receipts", "receipts.py::bill", JOB_RECEIPTS),
       ],
     );
     const found = stories(r);
-    expect(found.map((story) => story.startedBy.kind === "entry-point" ? story.startedBy.label : "unreached")).toEqual(["POST /orders", "job invoices"]);
-    expect(found[0]!.units).toEqual([{ id: "orders.py::create", sharedBy: 1 }, { id: "shared.py::total", sharedBy: 2 }]);
-    expect(found[1]!.units.map((u) => u.id)).toEqual(["invoices.py::bill", "shared.py::total"]);
+    expect(found.map((story) => story.startedBy.kind === "entry-point" ? story.startedBy.label : "unreached")).toEqual(["POST /tickets", "job receipts"]);
+    expect(found[0]!.units).toEqual([{ id: "tickets.py::create", sharedBy: 1 }, { id: "totals.py::total", sharedBy: 2 }]);
+    expect(found[1]!.units.map((u) => u.id)).toEqual(["receipts.py::bill", "totals.py::total"]);
   });
 
   test("functions that call each other in a loop end the walk", () => {
@@ -42,31 +42,31 @@ describe("stories", () => {
   });
 
   test("changes no entry point reaches go to one unreached story, last", () => {
-    const r = report([unit("orders.py::create"), unit("orders.py::orphan")], [place("api.py::post", "orders.py::create", POST_ORDERS)]);
+    const r = report([unit("tickets.py::create"), unit("tickets.py::orphan")], [place("api.py::post", "tickets.py::create", POST_TICKETS)]);
     const found = stories(r);
     expect(found.map((story) => story.startedBy.kind)).toEqual(["entry-point", "unreached"]);
-    expect(found[1]!.units.map((u) => u.id)).toEqual(["orders.py::orphan"]);
+    expect(found[1]!.units.map((u) => u.id)).toEqual(["tickets.py::orphan"]);
   });
 
   test("the brief tells outside calls, database writes, counted kinds and what was not read", () => {
     const route = {
-      change: "new", unit: "orders.py::create", file: "orders.py", line: 3, call: "self.send", args: [], guards: [], target: "http.py::send",
-      entry_points: [], reaches: [{ service: "billing", method: "GET", path: "/x", unit: "http.py::send", file: "http.py", line: 1, hops: 1, certainty: "confirmed" }],
+      change: "new", unit: "tickets.py::create", file: "tickets.py", line: 3, call: "self.send", args: [], guards: [], target: "http.py::send",
+      entry_points: [], reaches: [{ service: "ticketing", method: "GET", path: "/x", unit: "http.py::send", file: "http.py", line: 1, hops: 1, certainty: "confirmed" }],
       truncated: false, certainty: "confirmed", certainty_source: "engine",
     } as ServiceRoute;
-    const data: DataChange = { table: "orders", structure: [], use: [{ op: "insert", columns: [], condition: [], unit: "orders.py::create", file: "orders.py", line: 4, change: "new" }] };
+    const data: DataChange = { table: "tickets", structure: [], use: [{ op: "insert", columns: [], condition: [], unit: "tickets.py::create", file: "tickets.py", line: 4, change: "new" }] };
     const r = report(
-      [unit("orders.py::create", { kinds: ["condition", "call-added"] }), unit("orders.py::check")],
-      [place("orders.py::create", "orders.py::check", POST_ORDERS)],
-      { service_routes: [route], data: [data], unrecognised: [{ file: "orders.py", line: 9, text: "q", reason: "query", side: "head", in_change: true }], entry_points: { "orders.py::create": ["POST /orders"] } },
+      [unit("tickets.py::create", { kinds: ["condition", "call-added"] }), unit("tickets.py::check")],
+      [place("tickets.py::create", "tickets.py::check", POST_TICKETS)],
+      { service_routes: [route], data: [data], unrecognised: [{ file: "tickets.py", line: 9, text: "q", reason: "query", side: "head", in_change: true }], entry_points: { "tickets.py::create": ["POST /tickets"] } },
     );
     const [story] = stories(r);
-    expect(story!.brief).toEqual(["new outside call: GET /x", "new DB write on table orders", "2 conditions changed", "not analysed: 1"]);
+    expect(story!.brief).toEqual(["new outside call: GET /x", "new DB write on table tickets", "2 conditions changed", "not analysed: 1"]);
     expect(story!.counts).toEqual({ functions: 2, tables: 1, services: 1 });
   });
 
   test("test code is not part of any story", () => {
-    const r = report([unit("tests/test_orders.py::test_create", { is_test: true })]);
+    const r = report([unit("tests/test_tickets.py::test_create", { is_test: true })]);
     expect(stories(r)).toEqual([]);
   });
 });
@@ -74,20 +74,20 @@ describe("stories", () => {
 describe("readingOrder", () => {
   test("a condition change many entry points reach, with no test, is read first; a log change after", () => {
     const r = report(
-      [unit("orders.py::limit", { kinds: ["condition"] }), unit("orders.py::note", { kinds: ["call-added"] })],
+      [unit("tickets.py::limit", { kinds: ["condition"] }), unit("tickets.py::note", { kinds: ["call-added"] })],
       [
-        place("api.py::a", "orders.py::limit", POST_ORDERS), place("jobs.py::b", "orders.py::limit", JOB_INVOICES),
-        place("api.py::a", "orders.py::note", POST_ORDERS), place("tests/t.py::test_note", "orders.py::note", { is_test: true }),
+        place("api.py::a", "tickets.py::limit", POST_TICKETS), place("jobs.py::b", "tickets.py::limit", JOB_RECEIPTS),
+        place("api.py::a", "tickets.py::note", POST_TICKETS), place("tests/t.py::test_note", "tickets.py::note", { is_test: true }),
       ],
     );
-    const order = readingOrder(r);
-    expect(order.map((u) => u.id)).toEqual(["orders.py::limit", "orders.py::note"]);
-    expect(order[0]).toMatchObject({ score: 15, reasons: ["a condition changed", "reached from 2 entry points", "no test found that calls it"] });
-    expect(order[1]).toMatchObject({ score: 1, reasons: ["calls something new", "reached from 1 entry point"] });
+    const ticket = readingOrder(r);
+    expect(ticket.map((u) => u.id)).toEqual(["tickets.py::limit", "tickets.py::note"]);
+    expect(ticket[0]).toMatchObject({ score: 15, reasons: ["a condition changed", "reached from 2 entry points", "no test found that calls it"] });
+    expect(ticket[1]).toMatchObject({ score: 1, reasons: ["calls something new", "reached from 1 entry point"] });
   });
 
   test("reach only through calls matched by name lowers the score", () => {
-    const r = report([unit("orders.py::limit")], [place("api.py::a", "orders.py::limit", { ...POST_ORDERS, certainty: "possible" })]);
+    const r = report([unit("tickets.py::limit")], [place("api.py::a", "tickets.py::limit", { ...POST_TICKETS, certainty: "possible" })]);
     expect(readingOrder(r)[0]).toMatchObject({ score: 5.63, reasons: expect.arrayContaining(["reached only through calls the tool is not sure of"]) });
   });
 
@@ -98,12 +98,12 @@ describe("readingOrder", () => {
       unit("users.py::helper", { status: "added", kinds: [], origin: { kind: "extracted-from", unit: "users.py::save", similarity: 0.9 } }),
       unit("users.py::save", { kinds: ["constant"] }),
     ]);
-    const order = readingOrder(r);
-    expect(order.map((u) => [u.id, u.standing])).toEqual([
+    const ticket = readingOrder(r);
+    expect(ticket.map((u) => [u.id, u.standing])).toEqual([
       ["users.py::save", "review"],
       ["users.py::helper", "likely-no-change"], ["users.py::moved", "likely-no-change"], ["users.py::tidy", "likely-no-change"],
     ]);
-    expect(order[1]!.reasons).toEqual(["likely no behaviour change", "extracted from save (90% alike)"]);
+    expect(ticket[1]!.reasons).toEqual(["likely no behaviour change", "extracted from save (90% alike)"]);
   });
 
   test("an origin field of an unexpected shape is ignored", () => {
@@ -123,57 +123,57 @@ describe("editClusters", () => {
 
   test("three or more functions with the same edit form a cluster; a near one is an outlier", () => {
     const r = report([
-      bump("orders.py::a", 1, 2, 10), bump("invoices.py::b", 5, 6, 20), bump("users.py::c", 7, 9, 30),
+      bump("tickets.py::a", 1, 2, 10), bump("receipts.py::b", 5, 6, 20), bump("users.py::c", 7, 9, 30),
       unit("users.py::d", { kinds: ["boundary"], details: ["boundary: 1 -> 2 (line 3)", `constant: "x" -> "y" (line 4)`] }),
       unit("users.py::e", { kinds: ["condition"], details: ["condition: a -> b"] }),
     ]);
     expect(editClusters(r)).toEqual([{
       kinds: ["boundary"],
       details: ["boundary: # -> #"],
-      members: ["invoices.py::b", "orders.py::a", "users.py::c"],
+      members: ["receipts.py::b", "tickets.py::a", "users.py::c"],
       outliers: [{ id: "users.py::d", differs: [`constant: "x" -> "y"`] }],
     }]);
   });
 
   test("two functions with the same edit are not a cluster", () => {
-    expect(editClusters(report([bump("orders.py::a", 1, 2, 1), bump("orders.py::b", 1, 2, 2)]))).toEqual([]);
+    expect(editClusters(report([bump("tickets.py::a", 1, 2, 1), bump("tickets.py::b", 1, 2, 2)]))).toEqual([]);
   });
 });
 
 describe("testReach", () => {
   test("names the tests that reach a function through others; a function none reach is untested", () => {
-    const r = report([unit("orders.py::total"), unit("orders.py::lonely")], [
-      place("orders.py::create", "orders.py::total"),
-      place("tests/test_orders.py::test_create", "orders.py::create", { is_test: true }),
+    const r = report([unit("tickets.py::total"), unit("tickets.py::lonely")], [
+      place("tickets.py::create", "tickets.py::total"),
+      place("tests/test_tickets.py::test_create", "tickets.py::create", { is_test: true }),
     ]);
     expect(testReach(r)).toEqual([
-      { kind: "tested", id: "orders.py::total", tests: ["tests/test_orders.py::test_create"] },
-      { kind: "untested", id: "orders.py::lonely" },
+      { kind: "tested", id: "tickets.py::total", tests: ["tests/test_tickets.py::test_create"] },
+      { kind: "untested", id: "tickets.py::lonely" },
     ]);
   });
 
   test("a deleted function is reached by the tests that called it before", () => {
-    const r = report([unit("orders.py::old", { status: "removed", kinds: [] })], [place("tests/t.py::test_old", "orders.py::old", { is_test: true, side: "base" })]);
+    const r = report([unit("tickets.py::old", { status: "removed", kinds: [] })], [place("tests/t.py::test_old", "tickets.py::old", { is_test: true, side: "base" })]);
     expect(testReach(r)[0]!.kind).toBe("tested");
   });
 });
 
 describe("applyFilters", () => {
-  const log: ContractChange = { kind: "log-line", unit: "orders.py::log", before: "a", after: "b", file: "orders.py", line: 1 };
+  const log: ContractChange = { kind: "log-line", unit: "tickets.py::log", before: "a", after: "b", file: "tickets.py", line: 1 };
   const units = [
     unit("tests/t.py::test_x", { is_test: true }),
-    unit("orders.py::moved", { status: "moved", kinds: ["moved"] }),
-    unit("orders.py::tidy", { kinds: ["docs-only"] }),
-    unit("orders.py::<module>", { kinds: ["import"] as ChangeKind[] }),
-    unit("orders.py::log", { kinds: ["call-added"] }),
-    unit("orders.py::real"),
+    unit("tickets.py::moved", { status: "moved", kinds: ["moved"] }),
+    unit("tickets.py::tidy", { kinds: ["docs-only"] }),
+    unit("tickets.py::<module>", { kinds: ["import"] as ChangeKind[] }),
+    unit("tickets.py::log", { kinds: ["call-added"] }),
+    unit("tickets.py::real"),
   ];
-  const r = report(units, [place("api.py::a", "orders.py::real", POST_ORDERS), place("api.py::a", "orders.py::log", POST_ORDERS)], { contracts: [log] });
+  const r = report(units, [place("api.py::a", "tickets.py::real", POST_TICKETS), place("api.py::a", "tickets.py::log", POST_TICKETS)], { contracts: [log] });
 
   test("counts what each filter hides, and shows what no active filter matches", () => {
     const active = new Set<Filter>(["tests", "quiet", "imports"]);
     const { shown, hiddenCount } = applyFilters(units, active, r);
-    expect(shown.map((u) => u.id)).toEqual(["orders.py::moved", "orders.py::log", "orders.py::real"]);
+    expect(shown.map((u) => u.id)).toEqual(["tickets.py::moved", "tickets.py::log", "tickets.py::real"]);
     expect(hiddenCount).toEqual({ tests: 1, moves: 1, quiet: 1, imports: 1, logs: 1, unreached: 4 });
   });
 
@@ -183,10 +183,10 @@ describe("applyFilters", () => {
 });
 
 describe("addressWords", () => {
-  test("a plain path stays as written", () => expect(addressWords("/orders/{id}")).toBe("/orders/{id}"));
+  test("a plain path stays as written", () => expect(addressWords("/tickets/{id}")).toBe("/tickets/{id}"));
   test("a built address gives its first quoted text", () =>
-    expect(addressWords(`self.http.make_url("invoices") + f"&page={n}"`)).toBe("invoices"));
-  test("an f-string address keeps its literal path", () => expect(addressWords(`f"/invoices/{invoice_id}"`)).toBe("/invoices/{invoice_id}"));
+    expect(addressWords(`self.http.make_url("receipts") + f"&page={n}"`)).toBe("receipts"));
+  test("an f-string address keeps its literal path", () => expect(addressWords(`f"/receipts/{receipt_id}"`)).toBe("/receipts/{receipt_id}"));
   test("a bare variable is not known", () => expect(addressWords("url")).toBe("(address built at run time)"));
   test("long text is cut to one glance", () => expect(addressWords("/a".repeat(40))).toHaveLength(49));
 });

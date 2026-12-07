@@ -59,7 +59,7 @@ describe("a service call's timeout is printed when present", () => {
 
 describe("an ambiguous table's candidates are printed", () => {
   test("text and markdown show the data use detail", () => {
-    const detail = "table is one of: a/models.py::Record (invoices), b/models.py::Record (audit_log)";
+    const detail = "table is one of: a/models.py::Record (receipts), b/models.py::Record (audit_log)";
     const report = emptyReport({
       data: [{ table: "unknown", structure: [], use: [{ op: "delete", columns: [], condition: [], unit: "u", file: "f", line: 1, change: "new", detail }] }],
     });
@@ -114,10 +114,10 @@ describe("truncated routes and argument paths", () => {
   });
 
   test("a reach shows the argument passed and the parameter name as written", () => {
-    const reach = { ...route().reaches[0]!, path: "'/orders'", path_as_written: "url" };
+    const reach = { ...route().reaches[0]!, path: "'/tickets'", path_as_written: "url" };
     const report = emptyReport({ service_routes: [route({ reaches: [reach] })] });
-    expect(text(report)).toContain("reaches: GET '/orders' [as written: url] (confirmed)");
-    expect(md(report)).toContain("GET '/orders' [as written: url] (confirmed)");
+    expect(text(report)).toContain("reaches: GET '/tickets' [as written: url] (confirmed)");
+    expect(md(report)).toContain("GET '/tickets' [as written: url] (confirmed)");
   });
 });
 

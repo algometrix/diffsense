@@ -26,7 +26,7 @@ export async function editorCallGraph(uri: vscode.Uri, position: vscode.Position
     return item.uri.scheme !== "file" || path.startsWith("..") ? undefined : path.split(sep).join("/");
   };
   const idOf = (item: vscode.CallHierarchyItem, file: string): string => {
-    // Pylance writes "class InvoiceRepo (invoices.py)" for a method.
+    // Pylance writes "class ReceiptRepo (receipts.py)" for a method.
     const owner = /^class (\w+)/.exec(item.detail ?? "")?.[1];
     return `${file}::${owner ? `${owner}.` : ""}${item.name}`;
   };

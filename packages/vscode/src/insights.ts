@@ -102,7 +102,7 @@ function likelyNoChange(unit: ReportUnit): string | undefined {
 // ---------------------------------------------------------------------------------------------------------------
 
 export interface Reach {
-  /** Every entry point that leads to the unit ("POST /orders"), with the surest way there. */
+  /** Every entry point that leads to the unit ("POST /tickets"), with the surest way there. */
   readonly entryPoints: ReadonlyMap<string, ReachCertainty>;
   /** The tests that call the unit, directly or through other functions. */
   readonly tests: readonly string[];
@@ -197,7 +197,7 @@ const shortened = (text: string): string => (text.length > MAX_ADDRESS_LENGTH ? 
 
 /**
  * The address of an outside call, short enough to read: a plain path as it is, the first quoted text of an address
- * built by code (`make_url("orders") + f"&page={n}"` gives "orders", `f"/invoices/{invoice_id}"` its path), and a
+ * built by code (`make_url("tickets") + f"&page={n}"` gives "tickets", `f"/receipts/{receipt_id}"` its path), and a
  * bare variable as not known.
  */
 export function addressWords(path: string): string {

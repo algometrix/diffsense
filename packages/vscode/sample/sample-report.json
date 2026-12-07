@@ -14,7 +14,7 @@
   ],
   "units": [
     {
-      "id": "routes.py::start_checkout",
+      "id": "routes.py::start_booking",
       "status": "changed",
       "kinds": [
         "error-handling",
@@ -48,7 +48,7 @@
       "is_test": false
     },
     {
-      "id": "repo.py::OrdersRepo.save",
+      "id": "repo.py::TicketsRepo.save",
       "status": "added",
       "kinds": [],
       "file": "repo.py",
@@ -62,7 +62,7 @@
       },
       "callers": [
         {
-          "id": "routes.py::start_checkout",
+          "id": "routes.py::start_booking",
           "changed": true,
           "certainty": "confirmed",
           "certainty_source": "engine"
@@ -96,10 +96,10 @@
       "tests": []
     },
     {
-      "id": "tests/test_checkout.py::test_declined_charge_cancels_order",
+      "id": "tests/test_booking.py::test_declined_charge_cancels_ticket",
       "status": "added",
       "kinds": [],
-      "file": "tests/test_checkout.py",
+      "file": "tests/test_booking.py",
       "details": [],
       "lines": {
         "base": null,
@@ -144,7 +144,7 @@
       ],
       "file": "routes.py",
       "details": [
-        "import added: from repo import OrdersRepo",
+        "import added: from repo import TicketsRepo",
         "import removed: from repo import OldRepo"
       ],
       "lines": {
@@ -164,14 +164,14 @@
   ],
   "call_edges": [
     {
-      "from": "routes.py::start_checkout",
-      "to": "repo.py::OrdersRepo.save",
+      "from": "routes.py::start_booking",
+      "to": "repo.py::TicketsRepo.save",
       "change": "new",
       "certainty": "confirmed",
       "certainty_source": "engine"
     },
     {
-      "from": "routes.py::start_checkout",
+      "from": "routes.py::start_booking",
       "to": "client.py::PaymentsGateway.charge",
       "change": "unchanged",
       "certainty": "confirmed",
@@ -185,15 +185,15 @@
       "certainty_source": "engine"
     },
     {
-      "from": "tests/test_checkout.py::test_declined_charge_cancels_order",
-      "to": "routes.py::start_checkout",
+      "from": "tests/test_booking.py::test_declined_charge_cancels_ticket",
+      "to": "routes.py::start_booking",
       "change": "new",
       "certainty": "confirmed",
       "certainty_source": "engine"
     },
     {
-      "from": "routes.py::start_checkout",
-      "to": "repo.py::OrdersRepo.cancel_old",
+      "from": "routes.py::start_booking",
+      "to": "repo.py::TicketsRepo.cancel_old",
       "change": "removed",
       "certainty": "possible",
       "certainty_source": "engine"
@@ -201,7 +201,7 @@
   ],
   "services": [
     {
-      "entry_point": "POST /orders",
+      "entry_point": "POST /tickets",
       "service": "PaymentsGateway",
       "before": [
         {
@@ -263,15 +263,15 @@
   ],
   "data": [
     {
-      "table": "orders",
+      "table": "tickets",
       "structure": [
         {
           "op": "add_column",
-          "column": "shipped_at",
+          "column": "issued_at",
           "index": null,
           "nullable": true,
           "detail": null,
-          "file": "migrations/0002_shipped_at.py",
+          "file": "migrations/0002_issued_at.py",
           "line": 6
         }
       ],
@@ -280,10 +280,10 @@
           "op": "insert",
           "columns": [
             "total",
-            "shipped_at"
+            "issued_at"
           ],
           "condition": [],
-          "unit": "repo.py::OrdersRepo.save",
+          "unit": "repo.py::TicketsRepo.save",
           "file": "repo.py",
           "line": 13,
           "change": "new"
@@ -294,10 +294,10 @@
             "status"
           ],
           "condition": [
-            "id = :order_number",
-            "shipped_at IS NULL"
+            "id = :ticket_number",
+            "issued_at IS NULL"
           ],
-          "unit": "repo.py::OrdersRepo.cancel",
+          "unit": "repo.py::TicketsRepo.cancel",
           "file": "repo.py",
           "line": 18,
           "change": "new"
@@ -306,13 +306,13 @@
           "op": "select",
           "columns": [
             "id",
-            "shipped_at"
+            "issued_at"
           ],
           "condition": [
             "user_id = :user_id",
             "paid"
           ],
-          "unit": "repo.py::OrdersRepo.recent_orders",
+          "unit": "repo.py::TicketsRepo.recent_tickets",
           "file": "repo.py",
           "line": 25,
           "change": "changed",
@@ -329,11 +329,11 @@
           "op": "dynamic",
           "columns": [],
           "condition": [],
-          "unit": "repo.py::OrdersRepo.raw",
+          "unit": "repo.py::TicketsRepo.raw",
           "file": "repo.py",
           "line": 40,
           "change": "new",
-          "detail": "table is one of: models.py::Order (orders), models.py::Invoice (invoices)"
+          "detail": "table is one of: models.py::Ticket (tickets), models.py::Receipt (receipts)"
         }
       ]
     }
@@ -350,8 +350,8 @@
     {
       "kind": "signature",
       "unit": "client.py::PaymentsGateway.charge",
-      "before": "charge(self, order)",
-      "after": "charge(self, order, currency=None)",
+      "before": "charge(self, ticket)",
+      "after": "charge(self, ticket, currency=None)",
       "file": "client.py",
       "line": 30
     }
@@ -427,7 +427,7 @@
   "service_routes": [
     {
       "change": "new",
-      "unit": "routes.py::start_checkout",
+      "unit": "routes.py::start_booking",
       "file": "routes.py",
       "line": 14,
       "call": "payments.charge_or_raise",
@@ -440,7 +440,7 @@
       "guards": [],
       "target": "client.py::PaymentsGateway.charge_or_raise",
       "entry_points": [
-        "POST /orders"
+        "POST /tickets"
       ],
       "reaches": [
         {
@@ -471,14 +471,14 @@
     },
     {
       "change": "removed",
-      "unit": "routes.py::start_checkout",
+      "unit": "routes.py::start_booking",
       "file": "routes.py",
       "line": 10,
       "call": "self.http_post",
       "args": [
         {
           "text": "url=url",
-          "expanded": "url=BASE_URL + \"/charges\" + \"?order=\" + str(order_number) + \"&currency=\" + str(currency) + \"&capture=1\" + \"&legacy=0\""
+          "expanded": "url=BASE_URL + \"/charges\" + \"?ticket=\" + str(ticket_number) + \"&currency=\" + str(currency) + \"&capture=1\" + \"&legacy=0\""
         }
       ],
       "guards": [
@@ -486,7 +486,7 @@
       ],
       "target": "client.py::PaymentsGateway.http_post",
       "entry_points": [
-        "POST /orders"
+        "POST /tickets"
       ],
       "reaches": [
         {

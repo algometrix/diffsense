@@ -8,13 +8,13 @@ describe("routeStarts", () => {
     const code = lines(
       "    return x", //                                   1
       "@router.post(", //                                 2
-      '    "/invoices/{invoice_id}/pay",', //               3
-      "    response_model=Invoice,", //                     4
-      '    tags=["invoices"],', //                           5
+      '    "/receipts/{receipt_id}/pay",', //               3
+      "    response_model=Receipt,", //                     4
+      '    tags=["receipts"],', //                           5
       ")", //                                               6
-      "async def pay_invoice(invoice_id: int):", //         7
+      "async def pay_receipt(receipt_id: int):", //         7
     );
-    expect(routeStarts(code, 7)).toEqual([{ kind: "API request", text: "POST /invoices/{invoice_id}/pay" }]);
+    expect(routeStarts(code, 7)).toEqual([{ kind: "API request", text: "POST /receipts/{receipt_id}/pay" }]);
   });
 
   test("reads a one-line decorator, a path= argument, and stops at the code above", () => {
@@ -25,8 +25,8 @@ describe("routeStarts", () => {
   });
 
   test("a path held in a name is shown as that name", () => {
-    const code = lines("@router.post(", '    ROUTES["create_invoice"],', "    tags=['invoices'],", ")", "async def create_invoice(");
-    expect(routeStarts(code, 5)).toEqual([{ kind: "API request", text: 'POST ROUTES["create_invoice"]' }]);
+    const code = lines("@router.post(", '    ROUTES["create_receipt"],', "    tags=['receipts'],", ")", "async def create_receipt(");
+    expect(routeStarts(code, 5)).toEqual([{ kind: "API request", text: 'POST ROUTES["create_receipt"]' }]);
   });
 
   test("a function with no route decorator has no start", () => {
@@ -37,7 +37,7 @@ describe("routeStarts", () => {
 
 describe("isTestFile", () => {
   test("knows test folders and test file names", () => {
-    expect(["tests/repo/test_orders.py", "app/test_x.py", "app/x_test.py", "conftest.py"].map(isTestFile)).toEqual([true, true, true, true]);
+    expect(["tests/repo/test_tickets.py", "app/test_x.py", "app/x_test.py", "conftest.py"].map(isTestFile)).toEqual([true, true, true, true]);
     expect(["app/routes.py", "app/testing_helpers.py", "app/contest.py"].map(isTestFile)).toEqual([false, false, false]);
   });
 });

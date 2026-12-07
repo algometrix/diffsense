@@ -19,24 +19,24 @@ const bump = (id: string, line: number): ReportUnit => unit(id, { kinds: ["bound
 
 const sample = report(
   [
-    unit("orders.py::create", { kinds: ["condition", "error-handling"] }),
-    unit("orders.py::cancel", { status: "removed", kinds: [], lines: { base: { start: 30, end: 40 }, head: null } }),
+    unit("tickets.py::create", { kinds: ["condition", "error-handling"] }),
+    unit("tickets.py::cancel", { status: "removed", kinds: [], lines: { base: { start: 30, end: 40 }, head: null } }),
     bump("users.py::a", 1), bump("users.py::b", 2), bump("users.py::c", 3),
-    unit("invoices.py::round_total", { status: "added", kinds: [], origin: { kind: "extracted-from", unit: "invoices.py::issue", similarity: 0.9 } }),
+    unit("receipts.py::round_total", { status: "added", kinds: [], origin: { kind: "extracted-from", unit: "receipts.py::issue", similarity: 0.9 } }),
     unit("users.py::label", { kinds: ["layout-only"] }),
-    unit("tests/test_orders.py::test_create", { is_test: true }),
+    unit("tests/test_tickets.py::test_create", { is_test: true }),
   ],
   [
-    place("api.py::post_orders", "orders.py::create", { entry_points: ["POST /orders"] }),
+    place("api.py::post_tickets", "tickets.py::create", { entry_points: ["POST /tickets"] }),
     place("jobs.py::nightly", "users.py::a", { entry_points: ["job nightly"] }),
-    place("api.py::post_orders", "users.py::a", { entry_points: ["POST /orders"] }),
-    place("tests/test_orders.py::test_create", "orders.py::create", { is_test: true }),
+    place("api.py::post_tickets", "users.py::a", { entry_points: ["POST /tickets"] }),
+    place("tests/test_tickets.py::test_create", "tickets.py::create", { is_test: true }),
   ],
 );
 
 const modelOf = (r: Report, reviewed: string[] = [], filters: Filter[] = []): OverviewModel => {
   const active = new Set(filters);
-  return overviewModel({ report: r, insights: insightsOf(r), branch: "feature/orders", reviewed: new Set(reviewed), filters: active, filtered: applyFilters(r.units, active, r) });
+  return overviewModel({ report: r, insights: insightsOf(r), branch: "feature/tickets", reviewed: new Set(reviewed), filters: active, filtered: applyFilters(r.units, active, r) });
 };
 const NONCE = "n0nce";
 const RENDER = "render-1";
@@ -45,15 +45,15 @@ const text = (html: string): string => html.replace(/<style[^]*?<\/style>|<scrip
 
 describe("overviewModel", () => {
   test("the header counts functions, likely-same ones and tests, and the review's progress", () => {
-    const { header } = modelOf(sample, ["orders.py::create"]);
-    expect(header).toMatchObject({ branch: "feature/orders", base: "1234567", head: "abcdef0", functions: 7, likelySame: 2, tests: 1, progress: { reviewed: 1, total: 7 } });
+    const { header } = modelOf(sample, ["tickets.py::create"]);
+    expect(header).toMatchObject({ branch: "feature/tickets", base: "1234567", head: "abcdef0", functions: 7, likelySame: 2, tests: 1, progress: { reviewed: 1, total: 7 } });
   });
 
   test("filters hide functions from the lists and say how many; likely-same ones stay in their own section", () => {
     const model = modelOf(sample, [], ["unreached", "moves", "quiet"]);
-    expect(model.readFirst.items.map((row) => row.unit.id)).toEqual(["users.py::a", "orders.py::create"]);
+    expect(model.readFirst.items.map((row) => row.unit.id)).toEqual(["users.py::a", "tickets.py::create"]);
     expect(model.readFirst.hidden).toBe(3);
-    expect(model.likelySame.map((row) => row.unit.id).sort()).toEqual(["invoices.py::round_total", "users.py::label"]);
+    expect(model.likelySame.map((row) => row.unit.id).sort()).toEqual(["receipts.py::round_total", "users.py::label"]);
     expect(model.filters.find((chip) => chip.filter === "unreached")).toMatchObject({ isActive: true, matches: 6 });
   });
 
@@ -74,9 +74,9 @@ describe("overviewModel", () => {
 
 describe("overviewPage", () => {
   test("shows the header, every section and the copy button", () => {
-    const { html } = overviewPage(modelOf(sample, ["orders.py::create"]), NONCE, RENDER);
+    const { html } = overviewPage(modelOf(sample, ["tickets.py::create"]), NONCE, RENDER);
     const shown = text(html);
-    expect(shown).toContain("feature/ orders");
+    expect(shown).toContain("feature/ tickets");
     expect(shown).toContain("1234567..abcdef0");
     expect(shown).toContain("7 functions changed · 2 likely no behaviour change · 1 test");
     expect(shown).toContain("1 of 7 reviewed");
@@ -97,7 +97,7 @@ describe("overviewPage", () => {
   });
 
   test("escapes every text from the repository", () => {
-    const evil = report([unit("orders.py::<img src=x onerror=alert(1)>", { details: ["condition: \"<b>\" (line 1)"] })]);
+    const evil = report([unit("tickets.py::<img src=x onerror=alert(1)>", { details: ["condition: \"<b>\" (line 1)"] })]);
     const { html } = overviewPage(modelOf(evil), NONCE, RENDER);
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;img");
@@ -111,7 +111,7 @@ describe("overviewPage", () => {
 
   test("a deleted function's place opens the compare, not the file", () => {
     const page = overviewPage(modelOf(sample), NONCE, RENDER);
-    const index = page.targets.places.findIndex((at) => at.file === "orders.py" && at.line === 30);
+    const index = page.targets.places.findIndex((at) => at.file === "tickets.py" && at.line === 30);
     expect(page.html).toContain(`data-action="compare" data-index="${index}"`);
     expect(page.html).not.toContain(`data-action="source" data-index="${index}"`);
   });

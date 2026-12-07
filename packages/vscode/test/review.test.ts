@@ -53,7 +53,7 @@ function outline(nodes: TreeNode[], depth = 0): string[] {
 }
 
 describe("shortName", () => {
-  test("drops the file", () => expect(shortName("app/x.py::Order.save")).toBe("Order.save"));
+  test("drops the file", () => expect(shortName("app/x.py::Ticket.save")).toBe("Ticket.save"));
   test("names module-level code in plain words", () => expect(shortName("app/x.py::<module>")).toBe("(top of file)"));
   test("leaves a plain file path as it is", () => expect(shortName("app/x.py")).toBe("app/x.py"));
   test("drops the marker of a call with no known target", () => expect(shortName("unresolved:self.r.get")).toBe("self.r.get"));
@@ -149,8 +149,8 @@ describe("calls to other services", () => {
   });
 
   test("shows a path that is written out, and not a helper's parameter name", () => {
-    expect(rows({ service_routes: [route("removed", "app/c.py::get", "/orders/{id}")] as unknown as Report["service_routes"] })).toEqual([
-      "f no longer reaches an outside service through get | GET /orders/{id}",
+    expect(rows({ service_routes: [route("removed", "app/c.py::get", "/tickets/{id}")] as unknown as Report["service_routes"] })).toEqual([
+      "f no longer reaches an outside service through get | GET /tickets/{id}",
     ]);
   });
 
@@ -160,7 +160,7 @@ describe("calls to other services", () => {
   });
 
   test("a call that makes the same request with other arguments gained and lost nothing", () => {
-    const same = [route("removed", "app/c.py::get", "/orders"), { ...route("new", "app/c.py::get", "/orders"), args: [{ text: "retry=True", expanded: null }] }];
+    const same = [route("removed", "app/c.py::get", "/tickets"), { ...route("new", "app/c.py::get", "/tickets"), args: [{ text: "retry=True", expanded: null }] }];
     expect(rows({ service_routes: same as unknown as Report["service_routes"] })).toEqual([]);
   });
 
@@ -174,7 +174,7 @@ describe("calls to other services", () => {
   });
 
   test("requests that tests make are not effects", () => {
-    const inTest = { ...route("new", "app/c.py::get", "/orders"), unit: "tests/test_b.py::f", file: "tests/test_b.py" };
+    const inTest = { ...route("new", "app/c.py::get", "/tickets"), unit: "tests/test_b.py::f", file: "tests/test_b.py" };
     expect(rows({ service_routes: [inTest] as unknown as Report["service_routes"], test_files: ["tests/test_b.py"] })).toEqual([]);
   });
 });
@@ -317,8 +317,8 @@ describe("endpoints, errors and log messages", () => {
   });
 
   test("a new function is not a changed log line or error; only its endpoint is listed", () => {
-    expect(labels([contract("log-line", "app/b.py::fresh", null, "'x'"), contract("route", "app/b.py::fresh", null, "POST /orders")])).toEqual([
-      "New endpoint: POST /orders | fresh",
+    expect(labels([contract("log-line", "app/b.py::fresh", null, "'x'"), contract("route", "app/b.py::fresh", null, "POST /tickets")])).toEqual([
+      "New endpoint: POST /tickets | fresh",
     ]);
   });
 });

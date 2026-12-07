@@ -74,7 +74,7 @@ reach them. It ranks what to read first, and it tracks what you have reviewed.
   </picture>
 </p>
 
-The screenshots use a made-up `shop` repository with orders, invoices and users.
+The screenshots use a made-up `box_office` repository with tickets, receipts and users.
 
 <p align="right"><a href="#top">Back to top ↑</a></p>
 
@@ -214,8 +214,8 @@ from source (see above), then run it inside the repository you review:
 alias diffsense="node /path/to/diffsense/packages/cli/dist/main.js"
 
 diffsense report                                   # everything, compared with main
-diffsense report --base main --head checkout-v2 --path shop/db
-diffsense services --config /path/to/shop.diffsense.yml
+diffsense report --base main --head booking-v2 --path box_office/db
+diffsense services --config /path/to/box_office.diffsense.yml
 diffsense contracts --format md                    # Markdown for a pull request
 diffsense report --format json --out report.json
 diffsense report --base origin/main --fail-on unrecognised   # for CI

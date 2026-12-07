@@ -17,12 +17,12 @@ describe("a gRPC stub held on self", () => {
   test("the stub call is listed under its entry point", async () => {
     const cls = (call: string): string =>
       lines(
-        "import billing_pb2_grpc",
+        "import ticketing_pb2_grpc",
         "from fastapi import APIRouter",
         "router = APIRouter()",
         "class Payments:",
         "    def __init__(self, channel):",
-        "        self.stub = billing_pb2_grpc.BillingStub(channel)",
+        "        self.stub = ticketing_pb2_grpc.TicketingStub(channel)",
         "    def refund(self, req):",
         call,
         "@router.post('/refund')",
@@ -30,7 +30,7 @@ describe("a gRPC stub held on self", () => {
         "    return p.refund(req)",
       );
     const r = await report({ "p.py": cls("        return None") }, { "p.py": cls("        return self.stub.Refund(req, timeout=3)") });
-    expect(servicesOf(r)).toEqual(["Billing gRPC BillingStub/Refund"]);
+    expect(servicesOf(r)).toEqual(["Ticketing gRPC TicketingStub/Refund"]);
   });
 });
 
@@ -243,9 +243,9 @@ describe("one entry per construct", () => {
 
   test("a gRPC stub on self is a service call and leaves no unresolved edge", async () => {
     const cls = (call: string): string =>
-      lines("import billing_pb2_grpc", "class P:", "    def __init__(self, channel):", "        self.stub = billing_pb2_grpc.BillingStub(channel)", "    def refund(self, req):", call);
+      lines("import ticketing_pb2_grpc", "class P:", "    def __init__(self, channel):", "        self.stub = ticketing_pb2_grpc.TicketingStub(channel)", "    def refund(self, req):", call);
     const r = await report({ "p.py": cls("        return None") }, { "p.py": cls("        return self.stub.Refund(req)") });
-    expect(r.services.flatMap((s) => s.after.map((c) => `${c.unit} ${c.method} ${c.path}`))).toEqual(["p.py::P.refund gRPC BillingStub/Refund"]);
+    expect(r.services.flatMap((s) => s.after.map((c) => `${c.unit} ${c.method} ${c.path}`))).toEqual(["p.py::P.refund gRPC TicketingStub/Refund"]);
     expect(r.call_edges.filter((e) => e.to.startsWith("unresolved:"))).toEqual([]);
   });
 });

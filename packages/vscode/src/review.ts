@@ -31,7 +31,7 @@ function tintOf(isNew: boolean, isRemoved: boolean): IconTint {
   return isNew ? "added" : isRemoved ? "removed" : "changed";
 }
 
-/** `app/x.py::Order.save` is shown as `Order.save`; the file's top-level code as `(top of file)`. */
+/** `app/x.py::Ticket.save` is shown as `Ticket.save`; the file's top-level code as `(top of file)`. */
 export function shortName(unitId: string): string {
   if (unitId.startsWith(UNRESOLVED)) return unitId.slice(UNRESOLVED.length);
   const at = unitId.indexOf("::");

@@ -519,7 +519,7 @@ function grpcCall(
   };
 }
 
-/** `billing_pb2_grpc.BillingStub` (qualified), or `BillingStub` imported from a `*_pb2_grpc` module. */
+/** `ticketing_pb2_grpc.TicketingStub` (qualified), or `TicketingStub` imported from a `*_pb2_grpc` module. */
 function definedInGrpcModule(segments: string[], ctx: RuleContext): boolean {
   if (segments.length > 1) return segments[segments.length - 2].endsWith("_pb2_grpc");
   const imported = ctx.file.imports.find((entry) => entry.name !== null && entry.local === segments[0]);

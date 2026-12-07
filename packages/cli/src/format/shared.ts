@@ -32,7 +32,7 @@ export function whenText(call: { guards: readonly string[] }): string {
   return call.guards.length === 0 ? "always" : call.guards.join(" > ");
 }
 
-/** "GET /orders", or whichever of the two is known. */
+/** "GET /tickets", or whichever of the two is known. */
 export function requestText(call: ServiceCall): string {
   return [call.method, call.path].filter((part): part is string => part !== null).join(" ") || "(unknown request)";
 }

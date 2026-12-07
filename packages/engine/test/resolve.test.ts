@@ -62,11 +62,11 @@ describe("resolveCall", () => {
   test("an attribute set in __init__ from an annotated parameter resolves", () => {
     const calls = resolutionsIn(
       {
-        "repo.py": lines("class InvoiceRepo:", "    def insert(self, r): ..."),
+        "repo.py": lines("class ReceiptRepo:", "    def insert(self, r): ..."),
         "svc.py": lines(
-          "from repo import InvoiceRepo",
+          "from repo import ReceiptRepo",
           "class Svc:",
-          "    def __init__(self, repo: InvoiceRepo):",
+          "    def __init__(self, repo: ReceiptRepo):",
           "        self.repo = repo",
           "    def go(self):",
           "        self.repo.insert(1)",
@@ -74,7 +74,7 @@ describe("resolveCall", () => {
       },
       "svc.py::Svc.go",
     );
-    expect(calls).toEqual({ "self.repo.insert": confirmed("repo.py::InvoiceRepo.insert") });
+    expect(calls).toEqual({ "self.repo.insert": confirmed("repo.py::ReceiptRepo.insert") });
   });
 
   test("an unannotated receiver with two candidate methods gives two possible entries", () => {
@@ -296,12 +296,12 @@ describe("resolveCall: classes and annotations", () => {
   test("a class-level annotated attribute resolves self.<attr> calls", () => {
     const calls = resolutionsIn(
       {
-        "models.py": lines("class InvoiceRepo:", "    def insert(self): ..."),
-        "svc.py": lines("from models import InvoiceRepo", "class Svc:", "    repo: InvoiceRepo", "    def go(self):", "        self.repo.insert()"),
+        "models.py": lines("class ReceiptRepo:", "    def insert(self): ..."),
+        "svc.py": lines("from models import ReceiptRepo", "class Svc:", "    repo: ReceiptRepo", "    def go(self):", "        self.repo.insert()"),
       },
       "svc.py::Svc.go",
     );
-    expect(calls).toEqual({ "self.repo.insert": confirmed("models.py::InvoiceRepo.insert") });
+    expect(calls).toEqual({ "self.repo.insert": confirmed("models.py::ReceiptRepo.insert") });
   });
 
   test("an object built from a repo class in a local is possible, not confirmed", () => {

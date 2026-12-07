@@ -130,10 +130,10 @@ describe("a repo folder named like a library", () => {
 
   test("a folder with no __init__.py is an import root: confirmed", async () => {
     const r = await report(
-      { "services/billing/api.py": lines("def charge():", "    return 1"), "services/use.py": lines("from billing.api import charge") },
-      { "services/use.py": lines("from billing.api import charge", "def f():", "    return charge()") },
+      { "services/ticketing/api.py": lines("def charge():", "    return 1"), "services/use.py": lines("from ticketing.api import charge") },
+      { "services/use.py": lines("from ticketing.api import charge", "def f():", "    return charge()") },
     );
-    expect(edgesFrom(r, "services/use.py::f")).toEqual(["services/billing/api.py::charge confirmed"]);
+    expect(edgesFrom(r, "services/use.py::f")).toEqual(["services/ticketing/api.py::charge confirmed"]);
   });
 });
 

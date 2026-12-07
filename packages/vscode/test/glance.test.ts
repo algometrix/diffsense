@@ -15,25 +15,25 @@ const report = (units: ReportUnit[], callers: CallPlace[] = []): Report => ({
   units, call_edges: [], services: [], service_routes: [], data: [], contracts: [], callers, field_traces: [], tour: [], unrecognised: [],
 });
 
-const create = unit("orders.py::InvoiceService.create", {
-  kinds: ["condition", "call-added"], details: ["condition: x (line 3)", "call-added: invoices.issue (line 5)", "call-added: audit.record (line 6)"],
+const create = unit("tickets.py::ReceiptService.create", {
+  kinds: ["condition", "call-added"], details: ["condition: x (line 3)", "call-added: receipts.issue (line 5)", "call-added: audit.record (line 6)"],
 });
 
 describe("chipsOf", () => {
   test("calls are counted from the facts, and a new function says so first", () => {
     expect(chipsOf(create).map((chip) => `${chip.text}/${chip.tone}`)).toEqual(["condition/logic", "+2 calls/calls"]);
-    expect(chipsOf(unit("orders.py::total", { status: "added", kinds: [] })).map((chip) => chip.text)).toEqual(["new"]);
+    expect(chipsOf(unit("tickets.py::total", { status: "added", kinds: [] })).map((chip) => chip.text)).toEqual(["new"]);
   });
 
   test("a call kind with no fact still counts one call", () => {
-    expect(chipsOf(unit("orders.py::f", { kinds: ["call-removed"] })).map((chip) => chip.text)).toEqual(["-1 call"]);
+    expect(chipsOf(unit("tickets.py::f", { kinds: ["call-removed"] })).map((chip) => chip.text)).toEqual(["-1 call"]);
   });
 });
 
 describe("texts at a glance", () => {
   const r = report([create], [
-    place("api.py::post_orders", "orders.py::InvoiceService.create", { entry_points: ["POST /orders"] }),
-    place("jobs.py::nightly", "orders.py::InvoiceService.create", { entry_points: ["job nightly"] }),
+    place("api.py::post_tickets", "tickets.py::ReceiptService.create", { entry_points: ["POST /tickets"] }),
+    place("jobs.py::nightly", "tickets.py::ReceiptService.create", { entry_points: ["job nightly"] }),
   ]);
   const glance = glancesOf(r, insightsOf(r)).get(create.id)!;
 
@@ -53,21 +53,21 @@ describe("texts at a glance", () => {
 });
 
 describe("unitIndex", () => {
-  const cls = unit("orders.py::InvoiceService", { lines: { base: null, head: { start: 1, end: 40 } } });
-  const method = unit("orders.py::InvoiceService.create", { lines: { base: null, head: { start: 10, end: 20 } } });
-  const top = unit("orders.py::<module>", { lines: { base: null, head: { start: 1, end: 3 } } });
+  const cls = unit("tickets.py::ReceiptService", { lines: { base: null, head: { start: 1, end: 40 } } });
+  const method = unit("tickets.py::ReceiptService.create", { lines: { base: null, head: { start: 10, end: 20 } } });
+  const top = unit("tickets.py::<module>", { lines: { base: null, head: { start: 1, end: 3 } } });
   const index = unitIndex(report([top, cls, method]));
 
   test("the smallest unit that holds the line wins, and top-level code comes last", () => {
-    expect(index.at("orders.py", 12, "head")?.id).toBe("orders.py::InvoiceService.create");
-    expect(index.at("orders.py", 30, "head")?.id).toBe("orders.py::InvoiceService");
-    expect(index.at("orders.py", 2, "head")?.id).toBe("orders.py::InvoiceService");
+    expect(index.at("tickets.py", 12, "head")?.id).toBe("tickets.py::ReceiptService.create");
+    expect(index.at("tickets.py", 30, "head")?.id).toBe("tickets.py::ReceiptService");
+    expect(index.at("tickets.py", 2, "head")?.id).toBe("tickets.py::ReceiptService");
   });
 
   test("another file, another side or a line outside every unit finds nothing", () => {
     expect(index.at("users.py", 12, "head")).toBeUndefined();
-    expect(index.at("orders.py", 12, "base")).toBeUndefined();
-    expect(index.at("orders.py", 99, "head")).toBeUndefined();
+    expect(index.at("tickets.py", 12, "base")).toBeUndefined();
+    expect(index.at("tickets.py", 99, "head")).toBeUndefined();
   });
 
   test("the hover answers to a method's own name, never to top-level code", () => {
