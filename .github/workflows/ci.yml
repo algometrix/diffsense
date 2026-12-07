@@ -33,7 +33,7 @@ jobs:
       - name: Build the CLI
         run: npm run build -w @diffsense/cli
       - name: Build the extension
-        run: npm run build -w diffsense
+        run: npm run build -w packages/vscode
 
   package:
     name: Package the extension

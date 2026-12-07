@@ -1,6 +1,6 @@
 // Runs the extension's own code paths (git, engine bundle, trees, stops, call graphs) on real repositories, without
 // VS Code, and checks rules that must hold for every change. It only reads the repositories.
-// Run: npm run sweep -w diffsense -- <output.json> <repo> [<repo> ...]
+// Run: npm run sweep -w packages/vscode -- <output.json> <repo> [<repo> ...]
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";

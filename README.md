@@ -150,7 +150,7 @@ cd diffsense
 npm install
 npx tsc -b && npx vitest run              # type check and test
 npm run build -w @diffsense/cli           # the command line: packages/cli/dist/main.js
-cd packages/vscode && npm run package     # the extension: packages/vscode/diffsense-<version>.vsix
+cd packages/vscode && npm run package     # the extension: packages/vscode/diffsense-review-<version>.vsix
 code --install-extension diffsense-*.vsix
 ```
 
