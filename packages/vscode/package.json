@@ -221,64 +221,64 @@
           "group": "navigation@0"
         },
         {
-          "command": "diffsense.copySummary",
-          "when": "view == diffsense.tree && diffsense.analysed",
-          "group": "navigation@1"
-        },
-        {
-          "command": "diffsense.filter",
-          "when": "view == diffsense.tree && diffsense.analysed",
-          "group": "navigation@2"
-        },
-        {
           "command": "diffsense.showAnalysis",
           "when": "view == diffsense.tree && diffsense.mode == files",
-          "group": "navigation@3"
+          "group": "navigation@1"
         },
         {
           "command": "diffsense.showFiles",
           "when": "view == diffsense.tree && diffsense.mode == analysis",
-          "group": "navigation@3"
-        },
-        {
-          "command": "diffsense.previous",
-          "when": "view == diffsense.tree",
-          "group": "navigation@4"
-        },
-        {
-          "command": "diffsense.next",
-          "when": "view == diffsense.tree",
-          "group": "navigation@5"
-        },
-        {
-          "command": "diffsense.chooseBranch",
-          "when": "view == diffsense.tree",
-          "group": "navigation@6"
+          "group": "navigation@1"
         },
         {
           "command": "diffsense.refresh",
           "when": "view == diffsense.tree",
-          "group": "navigation@7"
+          "group": "navigation@2"
         },
         {
-          "command": "diffsense.chooseBase",
+          "command": "diffsense.next",
           "when": "view == diffsense.tree",
-          "group": "more@1"
+          "group": "1_review@1"
+        },
+        {
+          "command": "diffsense.previous",
+          "when": "view == diffsense.tree",
+          "group": "1_review@2"
+        },
+        {
+          "command": "diffsense.copySummary",
+          "when": "view == diffsense.tree && diffsense.analysed",
+          "group": "1_review@3"
+        },
+        {
+          "command": "diffsense.filter",
+          "when": "view == diffsense.tree && diffsense.analysed",
+          "group": "1_review@4"
         },
         {
           "command": "diffsense.clearReviewed",
           "when": "view == diffsense.tree && diffsense.analysed",
-          "group": "more@2"
+          "group": "1_review@5"
+        },
+        {
+          "command": "diffsense.chooseBranch",
+          "when": "view == diffsense.tree",
+          "group": "2_compare@1"
+        },
+        {
+          "command": "diffsense.chooseBase",
+          "when": "view == diffsense.tree",
+          "group": "2_compare@2"
         },
         {
           "command": "diffsense.openJson",
           "when": "view == diffsense.tree",
-          "group": "more@3"
+          "group": "3_report@1"
         },
         {
           "command": "diffsense.loadFile",
           "when": "view == diffsense.tree",
-          "group": "more@4"
+          "group": "3_report@2"
         }
       ],
       "commandPalette": [

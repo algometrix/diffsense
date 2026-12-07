@@ -281,7 +281,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const statusText = `${comparison.files.length} files changed${analysis.state === "running" ? " (analysing...)" : ""}`;
     const drawn = updateReview();
     const reviewed = drawn?.now.reviewed ?? NOTHING_REVIEWED;
-    const tools = drawn ? reviewTools({ progress: drawn.now.progress, hidden: drawn.now.hidden.size }) : [];
+    const tools = drawn ? reviewTools({ progress: drawn.now.progress }) : [];
     if (shownMode(current) === "files") {
       const more = analysis.state === "ready" ? infoRow("files/more", "What does this change do? Open the analysis...", "diffsense.showAnalysis") : analysisNote(analysis);
       show([...tools, ...withReviewBoxes([...buildFileList(comparison.files, comparing, report), more], reviewed)], statusText, drawn);
