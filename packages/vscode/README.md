@@ -8,30 +8,37 @@ each one, and which API routes, jobs and commands reach them.
 
 ## Features
 
-- **Branch overview**: a review progress bar, filter chips, "Read these
-  first" with the reasons in words, one story card per API route, job or
-  command, "Same edit in many places", "No test found that calls it",
-  "Likely no behaviour change", and "Copy summary for PR".
-- **What changed in each function**: conditions, error handling, calls added
-  or removed, signatures, return values, data writes and outside-service calls.
-- **Call graph page** in three columns, with the function's code diff.
-- **Compare with base** that lands on the right line.
+- **Branch overview**: a review progress bar, "Read these first" (the 7
+  functions most worth reading, with the reasons), one story card per API
+  route, job or command, and "Same edit in many places".
 - **Reviewed checkmarks** per branch. <kbd>Alt</kbd>+<kbd>Enter</kbd> marks the
   function reviewed and opens the next one.
-- **Hover, CodeLens and status bar** in Python editors.
+- **Filters** hide tests, moves and renames, same-behaviour edits,
+  import-only, log-only and unreached functions.
+- **Hover** a changed function for what changed, how many entry points reach
+  it, and whether a test calls it.
+- **Status bar**: what changed under the cursor, and your review progress.
+- **Copy summary for PR**: a Markdown summary for the pull request.
+- **Likely no behaviour change**: functions only extracted, inlined, renamed,
+  moved or reformatted.
+- **Call graph page** in three columns, with the function's code diff.
+- **Compare with base** that opens on the right line.
+- **What changed in each function**: conditions, error handling, calls added
+  or removed, signatures, return values, data writes and outside-service calls.
 
 ![The call graph page](https://raw.githubusercontent.com/algometrix/diffsense/main/docs/screenshots/call-graph.png)
 
 ## Getting started
 
-1. Open a Python repository that is a git repository.
+1. Check out the branch to review, and open the repository folder.
 2. Click the Diffsense icon in the activity bar, then **Show changes on this
    branch**.
 3. Start with **Read these first** in the overview.
 
-Diffsense runs locally and makes no network calls. It needs `git` on your
-`PATH`. The call graph of a function the branch did not change uses your
-Python language server (for example Pylance).
+Diffsense runs locally. It makes no network calls and uses no AI. It reads
+Python only, and it needs `git` on your `PATH`. The call graph of a function
+the branch did not change uses your Python language server (for example
+Pylance).
 
 ## Settings
 

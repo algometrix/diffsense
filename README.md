@@ -9,21 +9,22 @@
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=algometrix.diffsense"><img alt="Install from VS Code Marketplace" src="https://img.shields.io/badge/Install_from-VS_Code_Marketplace-ff7a59?style=for-the-badge&logo=visualstudiocode&logoColor=white"></a>
-  <a href="https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix"><img alt="Download .vsix" src="https://img.shields.io/badge/Download-diffsense.vsix-262c42?style=for-the-badge&logo=github&logoColor=white"></a>
+  <a href="https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix"><img alt="Download diffsense.vsix" src="https://img.shields.io/badge/Download-diffsense.vsix-ff7a59?style=for-the-badge&logo=github&logoColor=white"></a>
+  <img alt="VS Code Marketplace: coming soon" src="https://img.shields.io/badge/VS_Code_Marketplace-coming_soon-262c42?style=for-the-badge&logo=visualstudiocode&logoColor=white">
 </p>
 
 <p align="center">
   <a href="https://github.com/algometrix/diffsense/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/algometrix/diffsense?style=flat-square&color=ff7a59&label=release"></a>
+  <a href="https://github.com/algometrix/diffsense/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/algometrix/diffsense/total?style=flat-square&color=7aa2f7"></a>
   <a href="https://github.com/algometrix/diffsense/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/algometrix/diffsense/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-7aa2f7?style=flat-square"></a>
   <img alt="VS Code 1.100 or newer" src="https://img.shields.io/badge/VS_Code-1.100%2B-262c42?style=flat-square&logo=visualstudiocode&logoColor=white">
-  <img alt="Built with TypeScript" src="https://img.shields.io/badge/built_with-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Reads Python" src="https://img.shields.io/badge/reads-Python-ffd43b?style=flat-square&logo=python&logoColor=white">
   <a href="https://github.com/algometrix/diffsense/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/algometrix/diffsense?style=flat-square&color=7fb85a"></a>
 </p>
 
 <p align="center">
+  <a href="#-quick-start"><b>Quick start</b></a> •
   <a href="#-features"><b>Features</b></a> •
   <a href="#-install"><b>Install</b></a> •
   <a href="#-how-to-use"><b>How to use</b></a> •
@@ -33,7 +34,10 @@
   <a href="https://github.com/algometrix/diffsense/issues/new/choose"><b>Report a bug</b></a>
 </p>
 
-<br>
+You get a branch with 60 changed functions to review. Where do you start?
+Diffsense reads the Python branch and tells you. It shows which functions
+changed, what changed in each one, and which API routes, jobs and commands
+reach them. It ranks what to read first, and it tracks what you have reviewed.
 
 <table>
   <tr>
@@ -52,6 +56,14 @@
   </tr>
 </table>
 
+## ⚡ Quick start
+
+1. Download [`diffsense.vsix`](https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix)
+   and run `code --install-extension diffsense.vsix`.
+2. Check out the branch to review, and open the repository folder in VS Code.
+3. Click the Diffsense icon in the activity bar, then
+   **Show changes on this branch**. Start with **Read these first**.
+
 ## 🎞️ See it in action
 
 <p align="center">
@@ -68,54 +80,23 @@ The screenshots use a made-up `shop` repository with orders, invoices and users.
 
 ## ✨ Features
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
+| Feature | What it does for you |
+| --- | --- |
+| 🗺️ **Branch overview** | A progress bar, **Read these first** (the 7 functions most worth reading, with the reasons), and one story card per API route, job or command. **Same edit in many places** lets you read one sample and mark the rest. |
+| ✅ **Reviewed checkmarks** | Kept per branch. <kbd>Alt</kbd>+<kbd>Enter</kbd> marks the function reviewed and opens the next one. A mark clears by itself when a later commit changes that function again. |
+| 🧹 **Filters** | Hide tests, moves and renames, same-behaviour edits, import-only, log-only and unreached functions. |
+| 💬 **Hover** | Hover the name of a changed function to see what changed, how many entry points reach it, and whether a test calls it. |
+| 📊 **Status bar** | Shows what changed in the function under the cursor, and your review progress. |
+| 📋 **Copy summary for PR** | Puts a Markdown summary of the branch on the clipboard for the pull request. |
+| 🟰 **Likely no behaviour change** | Flags functions that were only extracted, inlined, renamed, moved or reformatted. |
+| 🕸️ **Call graph** | A page in three columns: who calls the function, the function with its code diff, and what it calls (new, removed, still called). |
+| ↔️ **Compare with base** | A side-by-side diff that opens on the right line, even when the code moved since the analysis. |
+| ⚙️ **Settings** | Turn the hover, the status bar and the automatic overview on or off, and pick the base ref. See [Settings](#%EF%B8%8F-settings). |
 
-**🗺️ Branch overview**
-
-- **Progress bar**: how many changed functions you have reviewed.
-- **Filter chips** hide tests, moves and renames, same-behaviour edits,
-  import-only, log-only and unreached functions.
-- **Read these first**: the 7 functions most worth reading, ranked by what
-  the change can do, how many entry points reach it, and whether a test
-  calls it, with the reasons in words.
-- **What this branch does**: one story card per API route, job or command,
-  with what changed under it.
-- **Same edit in many places**: read one sample, check the few that differ,
-  then mark them all reviewed.
-- **No test found that calls it** and **Likely no behaviour change**
-  (extracted, inlined, renamed, moved, formatting only).
-- **Copy summary for PR**: a Markdown summary for the pull request.
-
-</td>
-    <td width="50%" valign="top">
-
-**🔬 Per function**
-
-- **What changed**: conditions, comparisons and limits, error handling,
-  calls added or removed, signatures, return values, constants, decorators,
-  data reads and writes, and outside-service calls.
-- **Entry points** that reach each change: API routes, jobs, commands, and
-  patterns you configure.
-- **Call graph page** in three columns: who calls it, the function with its
-  code diff, and what it calls (new, removed, still called).
-- **Compare with base** opens a side-by-side diff on the right line, even
-  when the code moved since the analysis.
-- **Reviewed checkmarks**, kept per branch. <kbd>Alt</kbd>+<kbd>Enter</kbd>
-  marks the function reviewed and opens the next one.
-- **Hover, CodeLens and status bar** in the Python editor.
-
-</td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-
-**💻 Also on the command line**: the same engine prints text, Markdown or JSON • changed calls, outside services, database tables and public contracts (routes, config keys, log lines, metrics) • `--fail-on unrecognised` for CI
-
-</td>
-  </tr>
-</table>
+For each changed function, Diffsense lists what changed: conditions and
+limits, error handling, calls added or removed, signatures, return values,
+constants, decorators, data reads and writes, and outside-service calls. It
+also flags functions that no test calls.
 
 <p align="center">
   <img src="docs/screenshots/call-graph.png" alt="The call graph page: the caller on the left, the changed function and its code diff in the middle, the functions it calls on the right" width="90%">
@@ -128,25 +109,23 @@ The screenshots use a made-up `shop` repository with orders, invoices and users.
 
 ## 📦 Install
 
-| | File | What it is |
-| --- | --- | --- |
-| 🧩 | [**VS Code Marketplace**](https://marketplace.visualstudio.com/items?itemName=algometrix.diffsense) | The extension, id `algometrix.diffsense`. Needs VS Code 1.100 or newer. |
-| 📦 | [**diffsense.vsix**](https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix) | The same extension as a file, for offline installs. |
-| 🔒 | [SHA256SUMS.txt](https://github.com/algometrix/diffsense/releases/latest/download/SHA256SUMS.txt) | The checksum of the `.vsix`. |
+**From the release (recommended):** download
+[`diffsense.vsix`](https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix)
+from the latest GitHub release (checksum in
+[SHA256SUMS.txt](https://github.com/algometrix/diffsense/releases/latest/download/SHA256SUMS.txt)).
+It needs VS Code 1.100 or newer. Then run:
 
-**From the Marketplace:** open the Extensions view, search for **Diffsense**,
-and click **Install**.
+```sh
+code --install-extension diffsense.vsix
+```
 
-**From the file:** run `code --install-extension diffsense.vsix`, or open the
-Extensions view, click **...**, and pick **Install from VSIX...**.
+Or open the Extensions view, click **...**, and pick **Install from VSIX...**.
+
+**From the Marketplace:** coming soon, as `algometrix.diffsense`.
 
 > [!NOTE]
 > Diffsense is a preview. It reads Python code only, and it needs `git` on
 > your `PATH`. The folder you open must be a git repository.
-
-> [!TIP]
-> For the call graph of a function the branch did **not** change, install a
-> Python language server such as Pylance. Changed functions need nothing extra.
 
 <details>
 <summary><b>Build from source</b></summary>
@@ -161,10 +140,8 @@ npm install
 npx tsc -b && npx vitest run              # type check and test
 npm run build -w @diffsense/cli           # the command line: packages/cli/dist/main.js
 cd packages/vscode && npm run package     # the extension: packages/vscode/diffsense-<version>.vsix
+code --install-extension diffsense-*.vsix
 ```
-
-`npm run package` also runs `scripts/check-package.mjs`, which fails when the
-`.vsix` holds source maps.
 
 </details>
 
@@ -177,10 +154,11 @@ cd packages/vscode && npm run package     # the extension: packages/vscode/diffs
 1. Check out the branch and open the repository folder in VS Code.
 2. Click the Diffsense icon in the activity bar, then
    **Show changes on this branch**. The base is the merge base with `main`
-   (or `master`); change it with **Diffsense: Choose base ref...**.
+   (or `master`). Change it with **Diffsense: Choose base ref...**.
 3. The branch overview opens by itself the first time. Start with
-   **Read these first**, or pick a story card.
-4. Click **Compare** to see the function side by side with the base, or
+   **Read these first**, or pick a story card. If the Changes list shows plain
+   files, click the telescope icon (**Show what the change does**).
+4. Click **Compare** to see the function next to the base, or
    **Call graph** to see who calls it and what it calls.
 5. Press <kbd>Alt</kbd>+<kbd>Enter</kbd> to mark it reviewed and open the next.
 6. When you are done, click **Copy summary for PR** and paste it into the
@@ -189,15 +167,8 @@ cd packages/vscode && npm run package     # the extension: packages/vscode/diffs
 **In the editor**
 
 - A line above each changed function says what changed. Click it to compare,
-  or click **call graph**.
-- Hover the name of a changed function for what changed, how many entry
-  points reach it, and whether a test calls it.
-- The status bar shows, for example,
-  `changed: condition, +1 call · 3 starts · 12/61 reviewed`. Click it for
-  the call graph.
-- Right-click any function and pick **Diffsense: Show call graph**.
-
-**Keyboard shortcuts**
+  or click **call graph**. Or right-click any function for its call graph.
+- The status bar reads like `changed: condition, +1 call · 3 starts · 12/61 reviewed`.
 
 | Action | Keys | Where |
 | --- | --- | --- |
@@ -236,32 +207,35 @@ On macOS, <kbd>Alt</kbd> is <kbd>Option</kbd>.
 
 ## 💻 Command line
 
-The same engine runs in a terminal. Build it from source (see above), then
-run it from inside the repository you review:
+The same engine runs in a terminal. It prints text, Markdown or JSON. Build it
+from source (see above), then run it inside the repository you review:
 
 ```sh
 alias diffsense="node /path/to/diffsense/packages/cli/dist/main.js"
 
-# Everything the branch changed, compared with main
-diffsense report
-
-# Compare two refs, only the changes under shop/db
-diffsense report --base main --head checkout-through-gateway --path shop/db
-
-# Only the outside-service calls, with a setup file for your own HTTP wrappers
+diffsense report                                   # everything, compared with main
+diffsense report --base main --head checkout-v2 --path shop/db
 diffsense services --config /path/to/shop.diffsense.yml
-
-# Markdown for a pull request, JSON for other tools
-diffsense contracts --format md
+diffsense contracts --format md                    # Markdown for a pull request
 diffsense report --format json --out report.json
-
-# In CI: fail when the change holds code the engine could not read
-diffsense report --base origin/main --fail-on unrecognised
+diffsense report --base origin/main --fail-on unrecognised   # for CI
 ```
 
-A JSON report can be opened in VS Code with **Diffsense: Load report from
-file...**. Every command, option, exit code and section of the output is
-described in [docs/report-format.md](docs/report-format.md).
+| Command | Shows |
+| --- | --- |
+| `report` | All sections (the default) |
+| `calls` | Changed calls only |
+| `services` | Outside-service calls only |
+| `data` | Database reads, writes and tables only |
+| `contracts` | Public contracts only: routes, config keys, log lines, metrics |
+
+Options: `--base`, `--head`, `--format text|json|md`, `--out <file>`,
+`--path <folder>` (repeatable), `--config <file>`, `--fail-on unrecognised`,
+`--verbose`, `--help`, `--version`. Exit codes: `0` report built, `1` a
+`--fail-on` condition matched, `2` bad input or failure.
+
+Open a JSON report in VS Code with **Diffsense: Load report from file...**.
+The full reference is in [docs/report-format.md](docs/report-format.md).
 
 <p align="right"><a href="#top">Back to top ↑</a></p>
 
@@ -274,28 +248,24 @@ described in [docs/report-format.md](docs/report-format.md).
 | `diffsense.hover.enabled` | `true` | Show what changed when the mouse is on the name of a changed function. |
 | `diffsense.statusBar.enabled` | `true` | Show what changed in the function under the cursor in the status bar. |
 
-A repository can also hold a setup file, `.diffsense.yml`, that names its
-outside services, extra entry points and test folders. See
-[docs/setup-file.md](docs/setup-file.md).
+A repository can also hold a setup file, `.diffsense.yml`, in its root. It
+names outside services, extra entry points (such as job handlers) and test
+folders. See [docs/setup-file.md](docs/setup-file.md).
 
 <p align="right"><a href="#top">Back to top ↑</a></p>
 
 ## 🔍 How it works / limits
 
-- It parses the base and head versions of each changed Python file with
-  tree-sitter and compares them function by function.
-- It reads only git objects, never your working folder, so uncommitted edits
-  are not part of the analysis.
-- It never runs, imports or tests the code under review, and it changes
-  nothing in your repository.
-- Every call carries a certainty: `confirmed` (exactly one definition found),
+- It parses the base and head of each changed Python file with tree-sitter
+  and compares them function by function. It reads only git commits.
+- It never runs the code under review, and it changes nothing in your repo.
+- Every call has a certainty: `confirmed` (one definition found),
   `possible` (matched by name, check by hand) or `unresolved`.
 - It lists facts. It does not judge whether a change is good.
 
-Main limits today: Python only • SQL built at run time names no table •
-a data write through an unchanged helper shows only as a call • a function
-renamed and edited at once can show as removed plus added • calls into
-libraries it has no rules for are not followed. The full list is in
+Main limits: Python only • SQL built at run time names no table • a data
+write through an unchanged helper shows only as a call • a function renamed
+and edited at once can show as removed plus added. The full list is in
 [docs/limits.md](docs/limits.md).
 
 <p align="right"><a href="#top">Back to top ↑</a></p>
@@ -306,42 +276,37 @@ libraries it has no rules for are not followed. The full list is in
 <summary><b>Does it send my code anywhere?</b></summary>
 <br>
 No. It runs locally, inside VS Code or your terminal, and makes no network
-calls. There is no telemetry and no AI service.
+calls. There is no telemetry and no AI.
 </details>
 
 <details>
 <summary><b>Which languages does it read?</b></summary>
 <br>
-Python today. A changed file in another language is listed as one the engine
-does not read.
+Python only, for now. A changed file in another language is listed as one the
+engine does not read.
 </details>
 
 <details>
 <summary><b>Does it need Pylance?</b></summary>
 <br>
-Only for the call graph of a function the branch did not change. Everything
-about changed functions comes from Diffsense's own engine.
+Only for the call graph of a function the branch did not change. That uses
+your Python language server, such as Pylance. Everything about changed
+functions comes from Diffsense's own engine.
+</details>
+
+<details>
+<summary><b>Is it fast on a big branch?</b></summary>
+<br>
+The analysis runs in a background thread, so the editor stays responsive.
+It reads up to 500 changed files. For a larger change, use the command line
+with <code>--path</code> to narrow it. Files over 1 MB are listed but not
+parsed, and a git command stops after 120 seconds.
 </details>
 
 <details>
 <summary><b>Does it see my uncommitted edits?</b></summary>
 <br>
 No. It compares commits. Commit your work, then click <b>Refresh</b>.
-</details>
-
-<details>
-<summary><b>Where are my reviewed marks kept?</b></summary>
-<br>
-In VS Code's storage for the workspace, per branch. A mark clears by itself
-when a later commit changes that function again.
-</details>
-
-<details>
-<summary><b>How does it know what an entry point is?</b></summary>
-<br>
-It reads route decorators and route tables (FastAPI, Flask, aiohttp and
-similar), and you can add patterns, such as job handlers, in
-<code>.diffsense.yml</code>.
 </details>
 
 <details>
@@ -360,7 +325,7 @@ Bug reports and ideas are welcome:
 [open an issue](https://github.com/algometrix/diffsense/issues/new/choose).
 Please replace private code and names with made-up ones.
 
-For a pull request, run the checks first:
+Before a pull request, run the checks:
 
 ```sh
 npm install
@@ -368,19 +333,8 @@ npx tsc -b && npx tsc -p packages/vscode/tsconfig.json --noEmit
 npx vitest run
 ```
 
-<details>
-<summary><b>Project layout</b></summary>
-<br>
-
-```text
-packages/
-  engine/   reads two git commits and builds the report (tree-sitter, Python rules)
-  cli/      the diffsense command line: text, Markdown and JSON output
-  vscode/   the VS Code extension: Changes list, overview, call graph, compare
-docs/       reference pages and README images
-```
-
-</details>
+The code lives in `packages/engine` (reads two commits and builds the report),
+`packages/cli` (the command line) and `packages/vscode` (the extension).
 
 <p align="right"><a href="#top">Back to top ↑</a></p>
 
