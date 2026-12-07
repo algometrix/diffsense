@@ -10,10 +10,12 @@
 
 <p align="center">
   <a href="https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix"><img alt="Download diffsense.vsix" src="https://img.shields.io/badge/Download-diffsense.vsix-ff7a59?style=for-the-badge&logo=github&logoColor=white"></a>
-  <img alt="VS Code Marketplace: coming soon" src="https://img.shields.io/badge/VS_Code_Marketplace-coming_soon-262c42?style=for-the-badge&logo=visualstudiocode&logoColor=white">
+  <a href="https://marketplace.visualstudio.com/items?itemName=AshishNagar.diffsense-review"><img alt="Install from the VS Code Marketplace" src="https://img.shields.io/badge/VS_Code_Marketplace-Install-262c42?style=for-the-badge&logo=visualstudiocode&logoColor=white"></a>
 </p>
 
 <p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=AshishNagar.diffsense-review"><img alt="Marketplace version" src="https://img.shields.io/visual-studio-marketplace/v/AshishNagar.diffsense-review?style=flat-square&color=262c42&label=marketplace"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=AshishNagar.diffsense-review"><img alt="Marketplace installs" src="https://img.shields.io/visual-studio-marketplace/i/AshishNagar.diffsense-review?style=flat-square&color=7aa2f7"></a>
   <a href="https://github.com/algometrix/diffsense/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/algometrix/diffsense?style=flat-square&color=ff7a59&label=release"></a>
   <a href="https://github.com/algometrix/diffsense/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/algometrix/diffsense/total?style=flat-square&color=7aa2f7"></a>
   <a href="https://github.com/algometrix/diffsense/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/algometrix/diffsense/ci.yml?branch=main&style=flat-square&label=CI"></a>
@@ -58,8 +60,8 @@ reach them. It ranks what to read first, and it tracks what you have reviewed.
 
 ## ⚡ Quick start
 
-1. Download [`diffsense.vsix`](https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix)
-   and run `code --install-extension diffsense.vsix`.
+1. Install [**Diffsense Review**](https://marketplace.visualstudio.com/items?itemName=AshishNagar.diffsense-review) from the VS Code Marketplace
+   (or run `code --install-extension AshishNagar.diffsense-review`).
 2. Check out the branch to review, and open the repository folder in VS Code.
 3. Click the Diffsense icon in the activity bar, then
    **Show changes on this branch**. Start with **Read these first**.
@@ -109,7 +111,18 @@ also flags functions that no test calls.
 
 ## 📦 Install
 
-**From the release (recommended):** download
+**From the Marketplace (recommended):** in the Extensions view, search for
+**Diffsense Review** and click **Install**. Or run:
+
+```sh
+code --install-extension AshishNagar.diffsense-review
+```
+
+The Marketplace page is
+[AshishNagar.diffsense-review](https://marketplace.visualstudio.com/items?itemName=AshishNagar.diffsense-review).
+VS Code updates it for you when a new version comes out.
+
+**From a GitHub release:** download
 [`diffsense.vsix`](https://github.com/algometrix/diffsense/releases/latest/download/diffsense.vsix)
 from the latest GitHub release (checksum in
 [SHA256SUMS.txt](https://github.com/algometrix/diffsense/releases/latest/download/SHA256SUMS.txt)).
@@ -120,9 +133,6 @@ code --install-extension diffsense.vsix
 ```
 
 Or open the Extensions view, click **...**, and pick **Install from VSIX...**.
-
-**From the Marketplace:** search for **Diffsense** in the Extensions view, or open
-[AshishNagar.diffsense-review](https://marketplace.visualstudio.com/items?itemName=AshishNagar.diffsense-review).
 
 > [!NOTE]
 > Diffsense is a preview. It reads Python code only, and it needs `git` on
