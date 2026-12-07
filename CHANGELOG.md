@@ -4,6 +4,20 @@ All notable changes to Diffsense are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-07
+
+### Changed
+
+- The Marketplace page now explains how to use each feature: where to click,
+  which keys to press, and what each part of the overview and call graph is for.
+- The Changes title bar keeps three icons (branch overview, analysis or plain
+  files, refresh). The rest moved to its **...** menu.
+- The top of the Changes list has **Open branch overview** and
+  **Go to the next change**. Compare tabs and the editor's right-click menu
+  offer **Mark reviewed and go to next** and **Open branch overview**, and the
+  status bar item opens the overview.
+- The extension's Marketplace id is `AshishNagar.diffsense-review`.
+
 ## [0.1.0] - 2026-12-07
 
 The first public preview.
