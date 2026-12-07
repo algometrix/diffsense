@@ -131,7 +131,8 @@
       },
       {
         "command": "diffsense.copySummary",
-        "title": "Diffsense: Copy summary for PR"
+        "title": "Diffsense: Copy summary for PR",
+        "icon": "$(copy)"
       },
       {
         "command": "diffsense.filter",
@@ -145,7 +146,8 @@
       },
       {
         "command": "diffsense.markReviewedNext",
-        "title": "Diffsense: Mark reviewed and go to next"
+        "title": "Diffsense: Mark reviewed and go to next",
+        "icon": "$(check-all)"
       },
       {
         "command": "diffsense.clearReviewed",
@@ -183,6 +185,16 @@
           "command": "diffsense.showCallGraph",
           "when": "editorLangId == python",
           "group": "navigation@90"
+        },
+        {
+          "command": "diffsense.markReviewedNext",
+          "when": "diffsense.analysed",
+          "group": "diffsense@1"
+        },
+        {
+          "command": "diffsense.openOverview",
+          "when": "diffsense.analysed",
+          "group": "diffsense@2"
         }
       ],
       "view/item/context": [
@@ -204,70 +216,87 @@
       ],
       "view/title": [
         {
+          "command": "diffsense.openOverview",
+          "when": "view == diffsense.tree && diffsense.analysed",
+          "group": "navigation@0"
+        },
+        {
+          "command": "diffsense.copySummary",
+          "when": "view == diffsense.tree && diffsense.analysed",
+          "group": "navigation@1"
+        },
+        {
+          "command": "diffsense.filter",
+          "when": "view == diffsense.tree && diffsense.analysed",
+          "group": "navigation@2"
+        },
+        {
           "command": "diffsense.showAnalysis",
           "when": "view == diffsense.tree && diffsense.mode == files",
-          "group": "navigation@0"
+          "group": "navigation@3"
         },
         {
           "command": "diffsense.showFiles",
           "when": "view == diffsense.tree && diffsense.mode == analysis",
-          "group": "navigation@0"
+          "group": "navigation@3"
         },
         {
           "command": "diffsense.previous",
           "when": "view == diffsense.tree",
-          "group": "navigation@1"
+          "group": "navigation@4"
         },
         {
           "command": "diffsense.next",
           "when": "view == diffsense.tree",
-          "group": "navigation@2"
+          "group": "navigation@5"
         },
         {
           "command": "diffsense.chooseBranch",
           "when": "view == diffsense.tree",
-          "group": "navigation@3"
+          "group": "navigation@6"
         },
         {
           "command": "diffsense.refresh",
           "when": "view == diffsense.tree",
-          "group": "navigation@4"
+          "group": "navigation@7"
         },
         {
           "command": "diffsense.chooseBase",
-          "when": "view == diffsense.tree"
-        },
-        {
-          "command": "diffsense.openJson",
-          "when": "view == diffsense.tree"
-        },
-        {
-          "command": "diffsense.loadFile",
-          "when": "view == diffsense.tree"
-        },
-        {
-          "command": "diffsense.openOverview",
           "when": "view == diffsense.tree",
-          "group": "navigation@5"
-        },
-        {
-          "command": "diffsense.filter",
-          "when": "view == diffsense.tree",
-          "group": "navigation@6"
-        },
-        {
-          "command": "diffsense.copySummary",
-          "when": "view == diffsense.tree"
+          "group": "more@1"
         },
         {
           "command": "diffsense.clearReviewed",
-          "when": "view == diffsense.tree"
+          "when": "view == diffsense.tree && diffsense.analysed",
+          "group": "more@2"
+        },
+        {
+          "command": "diffsense.openJson",
+          "when": "view == diffsense.tree",
+          "group": "more@3"
+        },
+        {
+          "command": "diffsense.loadFile",
+          "when": "view == diffsense.tree",
+          "group": "more@4"
         }
       ],
       "commandPalette": [
         {
           "command": "diffsense.compare",
           "when": "false"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "diffsense.markReviewedNext",
+          "when": "diffsense.inCompare",
+          "group": "navigation@1"
+        },
+        {
+          "command": "diffsense.openOverview",
+          "when": "diffsense.inCompare",
+          "group": "navigation@2"
         }
       ]
     },

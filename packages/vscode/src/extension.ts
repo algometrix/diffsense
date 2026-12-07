@@ -6,6 +6,7 @@ import { cachedFileReader } from "./commitFiles.js";
 import { ChangeHoverProvider, CursorStatus, unitAtLine, type ReviewedBranch } from "./editorGlance.js";
 import { FILTER_HINTS, FILTER_LABELS, FilterStore, toggled } from "./filters.js";
 import { viewDescription } from "./glance.js";
+import { reviewTools } from "./reviewTools.js";
 import { FILTERS, type Filter } from "./insights.js";
 import { ChangeLensProvider } from "./lens.js";
 import { overviewModel, shouldOpenOverview, type OverviewModel } from "./overview.js";
@@ -34,6 +35,8 @@ const NOT_A_REPO = "This folder is not in a git repository. Open a repository, o
 const PICK_BRANCH = "diffsense.chooseBranch";
 /** True while the active editor is a compare this extension opened; the keybinding of "mark reviewed" uses it. */
 const IN_COMPARE_KEY = "diffsense.inCompare";
+/** True while an analysis is loaded, so that buttons that need one show only then. */
+const ANALYSED_KEY = "diffsense.analysed";
 /** How long the status bar names the change a step opened. */
 const STEP_MESSAGE_MS = 8000;
 const OVERVIEW_SHOWN_PREFIX = "diffsense.overviewShown:";
@@ -159,6 +162,10 @@ export function activate(context: vscode.ExtensionContext): void {
     details.set(report ? buildTree(report) : [infoRow("details/hint", DETAILS_HINT)]);
     lenses.set(report);
     status.text = `$(git-compare) ${statusText}`;
+    // Once there is an analysis, the status bar is the quickest way back to the overview.
+    status.command = drawn ? "diffsense.openOverview" : `${VIEW_ID}.focus`;
+    status.tooltip = drawn ? "Diffsense: open branch overview" : "Diffsense: show the changes";
+    void vscode.commands.executeCommand("setContext", ANALYSED_KEY, drawn !== undefined);
     status.show();
     stopIndex = -1;
     changesView.description = drawn ? viewDescription(drawn.now.progress, drawn.now.hidden.size) : "";
@@ -274,14 +281,15 @@ export function activate(context: vscode.ExtensionContext): void {
     const statusText = `${comparison.files.length} files changed${analysis.state === "running" ? " (analysing...)" : ""}`;
     const drawn = updateReview();
     const reviewed = drawn?.now.reviewed ?? NOTHING_REVIEWED;
+    const tools = drawn ? reviewTools({ progress: drawn.now.progress, hidden: drawn.now.hidden.size }) : [];
     if (shownMode(current) === "files") {
       const more = analysis.state === "ready" ? infoRow("files/more", "What does this change do? Open the analysis...", "diffsense.showAnalysis") : analysisNote(analysis);
-      show(withReviewBoxes([...buildFileList(comparison.files, comparing, report), more], reviewed), statusText, drawn);
+      show([...tools, ...withReviewBoxes([...buildFileList(comparison.files, comparing, report), more], reviewed)], statusText, drawn);
       return;
     }
     const back = infoRow("analysis/back", "Back to the plain list of changed files", "diffsense.showFiles");
     const rows = analysis.state === "ready" ? analysisRows(analysis, drawn?.now) : [analysisNote(analysis)];
-    show(comparison.files.length > 0 ? [back, ...rows] : rows, statusText, drawn);
+    show([...tools, ...(comparison.files.length > 0 ? [back, ...rows] : rows)], statusText, drawn);
   }
 
   function analysisRows({ report, files, uncommitted }: Extract<Analysis, { state: "ready" }>, now: ReviewNow | undefined): TreeNode[] {
