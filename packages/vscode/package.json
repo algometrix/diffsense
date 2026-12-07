@@ -3,7 +3,7 @@
   "displayName": "Diffsense: Branch Review Map",
   "description": "See what a Python branch changes before you review it: changed functions, what changed in each, call graphs, and the API routes and jobs that reach them.",
   "version": "0.1.0",
-  "publisher": "algometrix",
+  "publisher": "AshishNagar",
   "preview": true,
   "license": "MIT",
   "icon": "media/icon.png",

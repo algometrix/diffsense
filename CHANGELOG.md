@@ -24,7 +24,7 @@ The first public preview.
   patterns from `.diffsense.yml`.
 - **Command line** `diffsense` with text, Markdown and JSON output, `--path`
   filters and `--fail-on unrecognised` for CI.
-- **VS Code extension** `algometrix.diffsense`:
+- **VS Code extension** `AshishNagar.diffsense`:
   - a Changes list with filters, next and previous change, and a plain-files mode;
   - a branch overview with a review progress bar, filter chips,
     "Read these first" with reasons, story cards per entry point,

@@ -121,7 +121,8 @@ code --install-extension diffsense.vsix
 
 Or open the Extensions view, click **...**, and pick **Install from VSIX...**.
 
-**From the Marketplace:** coming soon, as `algometrix.diffsense`.
+**From the Marketplace:** search for **Diffsense** in the Extensions view, or open
+[AshishNagar.diffsense](https://marketplace.visualstudio.com/items?itemName=AshishNagar.diffsense).
 
 > [!NOTE]
 > Diffsense is a preview. It reads Python code only, and it needs `git` on
