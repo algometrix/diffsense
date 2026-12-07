@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package and release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npx tsc -p packages/vscode/tsconfig.json --noEmit
+      - run: npx vitest run
+      # The tag must match the extension version, so the release never ships a mislabelled file.
+      - name: Check the tag against the version
+        run: |
+          version=$(node -p "require('./packages/vscode/package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match packages/vscode/package.json version $version"
+            exit 1
+          fi
+      - run: npm run package
+        working-directory: packages/vscode
+      # A stable name, so the README can link to releases/latest/download/diffsense.vsix.
+      - name: Name the files
+        run: |
+          cp packages/vscode/diffsense-*.vsix diffsense.vsix
+          sha256sum diffsense.vsix > SHA256SUMS.txt
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" diffsense.vsix SHA256SUMS.txt \
+            --title "Diffsense $GITHUB_REF_NAME" --generate-notes

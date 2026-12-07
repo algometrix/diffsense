@@ -1,0 +1,315 @@
+{
+  "name": "diffsense",
+  "displayName": "Diffsense: Branch Review Map",
+  "description": "See what a Python branch changes before you review it: changed functions, what changed in each, call graphs, and the API routes and jobs that reach them.",
+  "version": "0.1.0",
+  "publisher": "algometrix",
+  "preview": true,
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/algometrix/diffsense"
+  },
+  "bugs": {
+    "url": "https://github.com/algometrix/diffsense/issues"
+  },
+  "homepage": "https://github.com/algometrix/diffsense#readme",
+  "galleryBanner": {
+    "color": "#14161f",
+    "theme": "dark"
+  },
+  "keywords": [
+    "code review",
+    "pull request",
+    "diff",
+    "python",
+    "call graph",
+    "git",
+    "review",
+    "refactor"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "diffsense",
+          "title": "Diffsense",
+          "icon": "media/diffsense.svg"
+        }
+      ]
+    },
+    "views": {
+      "diffsense": [
+        {
+          "id": "diffsense.tree",
+          "name": "Changes"
+        },
+        {
+          "id": "diffsense.callGraph",
+          "name": "Call graph"
+        },
+        {
+          "id": "diffsense.details",
+          "name": "Full report (advanced)",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "diffsense.show",
+        "title": "Diffsense: Show changes on this branch",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "diffsense.chooseBase",
+        "title": "Diffsense: Choose base ref..."
+      },
+      {
+        "command": "diffsense.refresh",
+        "title": "Diffsense: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "diffsense.openJson",
+        "title": "Diffsense: Open report JSON"
+      },
+      {
+        "command": "diffsense.loadFile",
+        "title": "Diffsense: Load report from file..."
+      },
+      {
+        "command": "diffsense.showCallGraph",
+        "title": "Diffsense: Show call graph",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "diffsense.compare",
+        "title": "Diffsense: Compare with base"
+      },
+      {
+        "command": "diffsense.next",
+        "title": "Diffsense: Next change",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "diffsense.previous",
+        "title": "Diffsense: Previous change",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "diffsense.chooseBranch",
+        "title": "Diffsense: Compare another branch...",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "diffsense.showFiles",
+        "title": "Diffsense: Show changed files (plain diff)",
+        "icon": "$(files)"
+      },
+      {
+        "command": "diffsense.showAnalysis",
+        "title": "Diffsense: Show what the change does (analysis)",
+        "icon": "$(telescope)"
+      },
+      {
+        "command": "diffsense.openOverview",
+        "title": "Diffsense: Open branch overview",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "diffsense.copySummary",
+        "title": "Diffsense: Copy summary for PR"
+      },
+      {
+        "command": "diffsense.filter",
+        "title": "Diffsense: Filter changes...",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "diffsense.markReviewed",
+        "title": "Diffsense: Mark function reviewed",
+        "icon": "$(check)"
+      },
+      {
+        "command": "diffsense.markReviewedNext",
+        "title": "Diffsense: Mark reviewed and go to next"
+      },
+      {
+        "command": "diffsense.clearReviewed",
+        "title": "Diffsense: Clear reviewed marks"
+      }
+    ],
+    "configuration": {
+      "title": "Diffsense",
+      "properties": {
+        "diffsense.baseRef": {
+          "type": "string",
+          "default": "",
+          "description": "Git ref to compare against. Empty means the merge-base of HEAD with main (or master)."
+        },
+        "diffsense.overview.openAutomatically": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the branch overview by itself the first time a branch is analysed."
+        },
+        "diffsense.hover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show what changed when the mouse is on the name of a changed function in a Python editor."
+        },
+        "diffsense.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show what changed in the function under the cursor in the status bar."
+        }
+      }
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "diffsense.showCallGraph",
+          "when": "editorLangId == python",
+          "group": "navigation@90"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "diffsense.showCallGraph",
+          "when": "viewItem == diffsenseUnit",
+          "group": "inline"
+        },
+        {
+          "command": "diffsense.showCallGraph",
+          "when": "viewItem == diffsenseUnit",
+          "group": "navigation"
+        },
+        {
+          "command": "diffsense.markReviewedNext",
+          "when": "view == diffsense.tree && viewItem == diffsenseUnit",
+          "group": "navigation@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "diffsense.showAnalysis",
+          "when": "view == diffsense.tree && diffsense.mode == files",
+          "group": "navigation@0"
+        },
+        {
+          "command": "diffsense.showFiles",
+          "when": "view == diffsense.tree && diffsense.mode == analysis",
+          "group": "navigation@0"
+        },
+        {
+          "command": "diffsense.previous",
+          "when": "view == diffsense.tree",
+          "group": "navigation@1"
+        },
+        {
+          "command": "diffsense.next",
+          "when": "view == diffsense.tree",
+          "group": "navigation@2"
+        },
+        {
+          "command": "diffsense.chooseBranch",
+          "when": "view == diffsense.tree",
+          "group": "navigation@3"
+        },
+        {
+          "command": "diffsense.refresh",
+          "when": "view == diffsense.tree",
+          "group": "navigation@4"
+        },
+        {
+          "command": "diffsense.chooseBase",
+          "when": "view == diffsense.tree"
+        },
+        {
+          "command": "diffsense.openJson",
+          "when": "view == diffsense.tree"
+        },
+        {
+          "command": "diffsense.loadFile",
+          "when": "view == diffsense.tree"
+        },
+        {
+          "command": "diffsense.openOverview",
+          "when": "view == diffsense.tree",
+          "group": "navigation@5"
+        },
+        {
+          "command": "diffsense.filter",
+          "when": "view == diffsense.tree",
+          "group": "navigation@6"
+        },
+        {
+          "command": "diffsense.copySummary",
+          "when": "view == diffsense.tree"
+        },
+        {
+          "command": "diffsense.clearReviewed",
+          "when": "view == diffsense.tree"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "diffsense.compare",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "diffsense.next",
+        "key": "alt+]"
+      },
+      {
+        "command": "diffsense.previous",
+        "key": "alt+["
+      },
+      {
+        "command": "diffsense.markReviewedNext",
+        "key": "alt+enter",
+        "when": "focusedView == diffsense.tree",
+        "args": {
+          "from": "tree"
+        }
+      },
+      {
+        "command": "diffsense.markReviewedNext",
+        "key": "alt+enter",
+        "when": "diffsense.inCompare && editorTextFocus && !findInputFocussed && !suggestWidgetVisible"
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "diffsense.tree",
+        "contents": "Open a folder that is a git repository to see what a branch changes.\n[Show changes on this branch](command:diffsense.show)\n[Compare another branch...](command:diffsense.chooseBranch)"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sweep": "npm run build && node dist/sweep.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "package": "npm run build && cp ../../LICENSE ../../CHANGELOG.md . && vsce package --no-dependencies && node scripts/check-package.mjs"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

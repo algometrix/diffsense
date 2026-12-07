@@ -1,0 +1,8 @@
+src/**
+test/**
+scripts/**
+out-tsc/**
+tsconfig.json
+*.vsix
+dist/sweep.mjs
+dist/**/*.map

@@ -1,0 +1,508 @@
+{
+  "schema": 1,
+  "repo": "sample-service",
+  "base": "a1b2c3d",
+  "head": "e4f5a6b",
+  "base_source": {
+    "from": "config-flag",
+    "path": "/home/me/team-setup.yml",
+    "ref": "develop",
+    "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+  },
+  "language": [
+    "python"
+  ],
+  "units": [
+    {
+      "id": "routes.py::start_checkout",
+      "status": "changed",
+      "kinds": [
+        "error-handling",
+        "call-added",
+        "decorator"
+      ],
+      "file": "routes.py",
+      "details": [
+        "error-handling: new except PaymentDeclined (line 14)",
+        "call-added: repo.save (line 11)"
+      ],
+      "lines": {
+        "base": {
+          "start": 8,
+          "end": 12
+        },
+        "head": {
+          "start": 9,
+          "end": 20
+        }
+      },
+      "callers": [
+        {
+          "id": "app.py::register",
+          "changed": false,
+          "certainty": "possible",
+          "certainty_source": "engine"
+        }
+      ],
+      "tests": [],
+      "is_test": false
+    },
+    {
+      "id": "repo.py::OrdersRepo.save",
+      "status": "added",
+      "kinds": [],
+      "file": "repo.py",
+      "details": [],
+      "lines": {
+        "base": null,
+        "head": {
+          "start": 12,
+          "end": 15
+        }
+      },
+      "callers": [
+        {
+          "id": "routes.py::start_checkout",
+          "changed": true,
+          "certainty": "confirmed",
+          "certainty_source": "engine"
+        }
+      ],
+      "tests": []
+    },
+    {
+      "id": "client.py::PaymentsGateway.charge",
+      "status": "changed",
+      "kinds": [
+        "boundary",
+        "constant",
+        "call-target"
+      ],
+      "file": "client.py",
+      "details": [
+        "boundary: 20 -> 30 (line 41)"
+      ],
+      "lines": {
+        "base": {
+          "start": 30,
+          "end": 44
+        },
+        "head": {
+          "start": 30,
+          "end": 44
+        }
+      },
+      "callers": [],
+      "tests": []
+    },
+    {
+      "id": "tests/test_checkout.py::test_declined_charge_cancels_order",
+      "status": "added",
+      "kinds": [],
+      "file": "tests/test_checkout.py",
+      "details": [],
+      "lines": {
+        "base": null,
+        "head": {
+          "start": 5,
+          "end": 12
+        }
+      },
+      "callers": [],
+      "tests": [],
+      "is_test": true
+    },
+    {
+      "id": "settings.py::<module>",
+      "status": "changed",
+      "kinds": [
+        "constant"
+      ],
+      "file": "settings.py",
+      "details": [
+        "constant: TIMEOUT 5 -> 10 (line 3)"
+      ],
+      "lines": {
+        "base": {
+          "start": 1,
+          "end": 8
+        },
+        "head": {
+          "start": 1,
+          "end": 8
+        }
+      },
+      "callers": [],
+      "tests": [],
+      "is_test": false
+    },
+    {
+      "id": "routes.py::<module>",
+      "status": "changed",
+      "kinds": [
+        "import"
+      ],
+      "file": "routes.py",
+      "details": [
+        "import added: from repo import OrdersRepo",
+        "import removed: from repo import OldRepo"
+      ],
+      "lines": {
+        "base": {
+          "start": 1,
+          "end": 6
+        },
+        "head": {
+          "start": 1,
+          "end": 6
+        }
+      },
+      "callers": [],
+      "tests": [],
+      "is_test": false
+    }
+  ],
+  "call_edges": [
+    {
+      "from": "routes.py::start_checkout",
+      "to": "repo.py::OrdersRepo.save",
+      "change": "new",
+      "certainty": "confirmed",
+      "certainty_source": "engine"
+    },
+    {
+      "from": "routes.py::start_checkout",
+      "to": "client.py::PaymentsGateway.charge",
+      "change": "unchanged",
+      "certainty": "confirmed",
+      "certainty_source": "engine"
+    },
+    {
+      "from": "client.py::PaymentsGateway.charge",
+      "to": "client.py::PaymentsGateway.dynamic_hook",
+      "change": "new",
+      "certainty": "unresolved",
+      "certainty_source": "engine"
+    },
+    {
+      "from": "tests/test_checkout.py::test_declined_charge_cancels_order",
+      "to": "routes.py::start_checkout",
+      "change": "new",
+      "certainty": "confirmed",
+      "certainty_source": "engine"
+    },
+    {
+      "from": "routes.py::start_checkout",
+      "to": "repo.py::OrdersRepo.cancel_old",
+      "change": "removed",
+      "certainty": "possible",
+      "certainty_source": "engine"
+    }
+  ],
+  "services": [
+    {
+      "entry_point": "POST /orders",
+      "service": "PaymentsGateway",
+      "before": [
+        {
+          "service": "PaymentsGateway",
+          "method": "POST",
+          "path": "/charges",
+          "guards": [],
+          "unit": "client.py::PaymentsGateway.charge",
+          "file": "client.py",
+          "line": 35,
+          "timeout": null,
+          "tags": [],
+          "certainty": "confirmed"
+        }
+      ],
+      "after": [
+        {
+          "service": "PaymentsGateway",
+          "method": "POST",
+          "path": "/charges",
+          "guards": [],
+          "unit": "client.py::PaymentsGateway.charge",
+          "file": "client.py",
+          "line": 35,
+          "timeout": null,
+          "tags": [],
+          "certainty": "confirmed"
+        },
+        {
+          "service": "PaymentsGateway",
+          "method": "POST",
+          "path": "/charges/void",
+          "guards": [
+            "except PaymentDeclined"
+          ],
+          "unit": "client.py::PaymentsGateway.charge_or_raise",
+          "file": "client.py",
+          "line": 52,
+          "timeout": "5s",
+          "tags": [
+            "retry"
+          ],
+          "certainty": "possible"
+        },
+        {
+          "service": "PaymentsGateway",
+          "method": null,
+          "path": "/charges/void",
+          "guards": [],
+          "unit": "client.py::PaymentsGateway.dynamic",
+          "file": "client.py",
+          "line": 70,
+          "timeout": null,
+          "tags": [],
+          "certainty": "possible"
+        }
+      ]
+    }
+  ],
+  "data": [
+    {
+      "table": "orders",
+      "structure": [
+        {
+          "op": "add_column",
+          "column": "shipped_at",
+          "index": null,
+          "nullable": true,
+          "detail": null,
+          "file": "migrations/0002_shipped_at.py",
+          "line": 6
+        }
+      ],
+      "use": [
+        {
+          "op": "insert",
+          "columns": [
+            "total",
+            "shipped_at"
+          ],
+          "condition": [],
+          "unit": "repo.py::OrdersRepo.save",
+          "file": "repo.py",
+          "line": 13,
+          "change": "new"
+        },
+        {
+          "op": "update",
+          "columns": [
+            "status"
+          ],
+          "condition": [
+            "id = :order_number",
+            "shipped_at IS NULL"
+          ],
+          "unit": "repo.py::OrdersRepo.cancel",
+          "file": "repo.py",
+          "line": 18,
+          "change": "new"
+        },
+        {
+          "op": "select",
+          "columns": [
+            "id",
+            "shipped_at"
+          ],
+          "condition": [
+            "user_id = :user_id",
+            "paid"
+          ],
+          "unit": "repo.py::OrdersRepo.recent_orders",
+          "file": "repo.py",
+          "line": 25,
+          "change": "changed",
+          "before": {
+            "columns": [
+              "id"
+            ],
+            "condition": [
+              "paid"
+            ]
+          }
+        },
+        {
+          "op": "dynamic",
+          "columns": [],
+          "condition": [],
+          "unit": "repo.py::OrdersRepo.raw",
+          "file": "repo.py",
+          "line": 40,
+          "change": "new",
+          "detail": "table is one of: models.py::Order (orders), models.py::Invoice (invoices)"
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "kind": "raises",
+      "unit": "client.py::PaymentsGateway.charge_or_raise",
+      "before": null,
+      "after": "PaymentDeclined",
+      "file": "client.py",
+      "line": 48
+    },
+    {
+      "kind": "signature",
+      "unit": "client.py::PaymentsGateway.charge",
+      "before": "charge(self, order)",
+      "after": "charge(self, order, currency=None)",
+      "file": "client.py",
+      "line": 30
+    }
+  ],
+  "field_traces": [],
+  "tour": [],
+  "unrecognised": [
+    {
+      "file": "broken.py",
+      "line": 1,
+      "text": "def f(:",
+      "reason": "parse-error",
+      "side": "head",
+      "in_change": true
+    },
+    {
+      "file": "client.py",
+      "line": 60,
+      "text": "self.http.get(build(x))",
+      "reason": "client-call",
+      "side": "head",
+      "in_change": true
+    },
+    {
+      "file": "notes.md",
+      "line": 0,
+      "text": "",
+      "reason": "unsupported-language",
+      "side": "head",
+      "in_change": true
+    },
+    {
+      "file": "blob.py",
+      "line": 0,
+      "text": "",
+      "reason": "binary",
+      "side": "head",
+      "in_change": true
+    },
+    {
+      "file": ".diffsense.yml",
+      "line": 1,
+      "text": "",
+      "reason": "config-changed",
+      "side": "head",
+      "in_change": true
+    },
+    {
+      "file": "legacy/old.py",
+      "line": 3,
+      "text": "def g(:",
+      "reason": "parse-error",
+      "side": "base",
+      "in_change": false
+    },
+    {
+      "file": "jobs.py",
+      "line": 9,
+      "text": "redis.set(key, v)",
+      "reason": "outside-system",
+      "side": "head",
+      "in_change": true
+    },
+    {
+      "file": "util.py",
+      "line": 2,
+      "text": "",
+      "reason": "no-unit-change",
+      "side": "head",
+      "in_change": true
+    }
+  ],
+  "service_routes": [
+    {
+      "change": "new",
+      "unit": "routes.py::start_checkout",
+      "file": "routes.py",
+      "line": 14,
+      "call": "payments.charge_or_raise",
+      "args": [
+        {
+          "text": "saved",
+          "expanded": null
+        }
+      ],
+      "guards": [],
+      "target": "client.py::PaymentsGateway.charge_or_raise",
+      "entry_points": [
+        "POST /orders"
+      ],
+      "reaches": [
+        {
+          "service": "PaymentsGateway",
+          "method": "POST",
+          "path": "/charges/void",
+          "unit": "client.py::PaymentsGateway.http_post",
+          "file": "client.py",
+          "line": 52,
+          "hops": 2,
+          "certainty": "possible",
+          "path_as_written": "path"
+        },
+        {
+          "service": "PaymentsGateway",
+          "method": null,
+          "path": "/charges/void",
+          "unit": "client.py::PaymentsGateway.dynamic",
+          "file": "client.py",
+          "line": 70,
+          "hops": 3,
+          "certainty": "possible"
+        }
+      ],
+      "certainty": "possible",
+      "certainty_source": "engine",
+      "truncated": true
+    },
+    {
+      "change": "removed",
+      "unit": "routes.py::start_checkout",
+      "file": "routes.py",
+      "line": 10,
+      "call": "self.http_post",
+      "args": [
+        {
+          "text": "url=url",
+          "expanded": "url=BASE_URL + \"/charges\" + \"?order=\" + str(order_number) + \"&currency=\" + str(currency) + \"&capture=1\" + \"&legacy=0\""
+        }
+      ],
+      "guards": [
+        "except PaymentDeclined"
+      ],
+      "target": "client.py::PaymentsGateway.http_post",
+      "entry_points": [
+        "POST /orders"
+      ],
+      "reaches": [
+        {
+          "service": "PaymentsGateway",
+          "method": "POST",
+          "path": "/charges",
+          "unit": "client.py::PaymentsGateway.http_post",
+          "file": "client.py",
+          "line": 35,
+          "hops": 1,
+          "certainty": "confirmed"
+        }
+      ],
+      "certainty": "confirmed",
+      "certainty_source": "engine",
+      "truncated": false
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "out-tsc",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDir": "..",
+    "types": ["node", "vscode"],
+    "resolveJsonModule": true
+  },
+  "include": ["scripts/*.ts", "src/**/*.ts", "test/**/*.ts", "../engine/src/**/*.ts"]
+}

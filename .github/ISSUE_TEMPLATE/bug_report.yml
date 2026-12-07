@@ -1,0 +1,72 @@
+name: Bug report
+description: Something in Diffsense (the VS Code extension or the command line) does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        Please do not paste private code, repository names, tokens, or other personal details.
+        Replace them with something made up, like `orders/service.py::OrderService.create`.
+  - type: input
+    id: version
+    attributes:
+      label: Diffsense version
+      description: The extension version in the Extensions view, or the output of `diffsense --version`.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: vscode
+    attributes:
+      label: VS Code version and OS
+      description: Help > About in VS Code. Leave out the VS Code part if the bug is in the command line only.
+      placeholder: "VS Code 1.100, macOS 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options:
+        - Branch overview
+        - Changes list
+        - Call graph
+        - Compare with base
+        - Hover or status bar
+        - Command line
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A small Python snippet before and after the change helps most.
+      placeholder: |
+        1. On a branch that changes ...
+        2. Run "Diffsense: Show changes on this branch"
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Include any error message shown in VS Code or printed by the command line.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        In VS Code, open the Output panel and pick "Diffsense". On the command line, run again with `--verbose`.
+        Paste the lines from around the time of the problem, after removing anything private.
+      render: text

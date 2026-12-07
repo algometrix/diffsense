@@ -1,0 +1,34 @@
+# Build output.
+dist/
+out/
+out-tsc/
+*.tsbuildinfo
+# Packaged VS Code extensions.
+*.vsix
+# Dependencies.
+node_modules/
+# Private keys, certificates and local secrets.
+*.pem
+*.key
+*.env
+.env.*
+# Personal working notes and local tool settings.
+/TODO.md
+/NOTES.md
+/notes/
+*.local.md
+.claude/settings.local.json
+.superpowers/
+# Editor and OS files.
+.vscode/
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+.DS_Store
+# Test output and coverage.
+coverage/
+.vscode-test/
+*.lcov
+# Copied into the extension folder by its package script.
+/packages/vscode/LICENSE
+/packages/vscode/CHANGELOG.md

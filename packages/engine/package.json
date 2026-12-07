@@ -1,0 +1,17 @@
+{
+  "name": "@diffsense/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/src/index.js",
+  "dependencies": {
+    "web-tree-sitter": "0.27.2",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "tree-sitter-python": "0.25.0"
+  },
+  "scripts": {
+    "sync-grammars": "node -e \"require('fs').copyFileSync(require.resolve('tree-sitter-python/tree-sitter-python.wasm'),'grammars/tree-sitter-python.wasm')\""
+  }
+}
